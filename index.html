@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, minimum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Junkyard Tycoon</title>
+<meta name="theme-color" content="#a8dcf0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Junkyard">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icons/icon-180.png">
+<link rel="icon" type="image/png" href="./icons/icon-192.png">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="floats"></div>
+<div id="gates"></div>
+<div id="joy"><div id="knob"></div></div>
+
+<div id="hud">
+  <div class="row">
+    <div class="pill cash"><span id="cash">$0</span></div>
+    <div class="pill packp">🎒 <span id="pack">0/8</span><div class="bar"><div id="packBar"></div></div></div>
+    <button id="bookBtn" class="round sm" aria-label="Collection Book">📖</button>
+    <button id="muteBtn" class="round sm" aria-label="Sound">🔊</button>
+  </div>
+  <div class="row2"><div class="zone"><span id="zoneName">Sunny Landfill · Lv 1</span><div class="bar thin"><div id="zoneBar"></div></div><span id="rate"></span></div><button id="certs" class="certs"></button></div>
+  <button id="goal" class="goal"><span id="goalIc" class="gi">🎯</span><span class="gm"><span id="goalTx" class="gtx"></span><span class="gline"><span class="bar thin"><span id="goalBar"></span></span><span id="goalPr" class="gpr"></span></span></span><span id="goalRw" class="grw"></span></button>
+</div>
+
+<div id="hint"></div>
+<div id="toast"></div>
+
+<div id="bottom">
+  <button id="clearBtn" class="round big"><span>💥</span><div id="clearRing"></div><b id="clearTxt"></b></button>
+  <button id="storeBtn">🛒 Store<i id="storeBadge"></i></button>
+</div>
+
+<div id="store">
+  <div class="sheet">
+    <div class="shead"><div class="ttl">🛒 Junk Shop <span id="storeCash">$0</span></div><button id="storeClose" class="round sm">✕</button></div>
+    <div class="tabs"><button class="tab on" data-tab="tools">🧰 Tools</button><button class="tab" data-tab="helpers">🤖 Bots</button><button class="tab" data-tab="zones">🗺️ Zones</button><button class="tab" data-tab="prestige">♻️ Recycle</button></div>
+    <div id="storeList" class="scroll"></div>
+  </div>
+</div>
+
+<div id="book">
+  <div class="sheet">
+    <div class="shead"><div class="ttl">📖 Collection Book</div><button id="bookClose" class="round sm">✕</button></div>
+    <div id="bookList" class="scroll"></div>
+  </div>
+</div>
+
+<div id="modal"><div class="mbox"><div class="mttl"></div><div class="mbody"></div><div class="mbtns"></div></div></div>
+
+<noscript>This game needs JavaScript.</noscript>
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,5 @@
+screenshots-review/
+shift-notes/
+tools/node_modules/
+tools/*.log
+tools/cloudflared*
