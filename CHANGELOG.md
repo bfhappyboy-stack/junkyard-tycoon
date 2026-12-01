@@ -1,5 +1,104 @@
 # Changelog: Junkyard Tycoon
 
+## 2026-12-01 (night): Phase 2 — The Summit, veteran welcome letter, home-screen icons
+
+### Added
+- **Phase 2: The Summit** (area 4, y 10, 58×54 m), the old industrial tip on top of the mountain. It opens only
+  after Phase 1 is certified: a **🏗️ Fallen Crane** (🚜 digger, 55 s) blocks the ramp from the Ridge, then a
+  $2,500 permit. Phase 2 ends at **90% cleared + a $120,000 Summit Bond**. A closed "Phase 3: Beyond the Summit"
+  gate and a higher junk terrace sit behind it.
+- **🧲 Crane Magnet** tool ($12,000 × 2.0ⁿ, max 6, Summit permit needed). It lifts **📦 shipping containers**
+  (34 s; servers, air-con, motors, transformers) and **🏗️ steel beam stacks** (18 s) with a mobile magnet-crane
+  animation (the load rises as it works), and it pulls metal junk of any weight into your pack (red radius ring).
+- **New junk:** 🔆 Solar Panel (→ Glass Kiln), ❄️ Air-Con Unit and 🗄️ Server Rack (→ Repair Bench), 🏗️ Steel Beam,
+  ⚡ Electric Motor, 🔌 Transformer (→ Metal Forge). New finds: 🏆 Gold Trophy ($5K), 🔐 Old Safe ($8K), ☄️ Meteorite ($12K).
+  Summit raw value ≈ $70K over 402 pieces (Ridge ≈ $29K).
+- Letters: Summit permit, Summit bond, **Phase 2 certified**. Objectives continue past Phase 1 (crane, permit,
+  magnet, lift 3 containers, 90%, bond). The Permits tab now lists each phase certificate under its area.
+- **💌 Veteran welcome letter:** players who still have a save from the old game (`junkyard-save-v1`) get a one-off
+  letter after the enforcement notice. It explains the rebuild, says their old save is kept on the device (it is
+  only read, never changed), and pays a **$150 veteran's grant**. Shown once (`legacySeen`).
+- **Home-screen icons:** new vector-drawn icon (terraced junk mountain, conveyor, recycle badge) at 180/192/512.
+  Because the GitHub connector can't push binary files, `index.html` (apple-touch-icon, favicon) and
+  `manifest.webmanifest` reference them as inline `data:` PNGs (3.7–9 KB each); `icons/*.png` stay in the repo.
+  `tools/make-icons.mjs` + `tools/embed-icons.py` regenerate them.
+- Tests: `tools/summit-test.mjs` (23 checks: veteran letter + grant + old save untouched + no repeat, v1→v2
+  migration, Summit gating, Fallen Crane, magnet lift and pull, Phase 2 bond, Phase 3 gate, no console/HTTP errors).
+  `tools/live-check.mjs <url> <shot>` smoke-tests any URL.
+
+### Changed
+- Code folder is now **`game2/`** (was `game/`), so the live site switches atomically: new files are staged in a
+  new folder and `index.html` flips last. The old `game/` folder stays on the live repo, unused.
+- Hazmat helmet shows on the Ridge and above. Autoplay bot and pacing sim cover Phase 2.
+- Service worker cache `junkyard-yard-v2`; on activate it deletes only old `junkyard-yard-*` caches (other apps on
+  the same github.io origin are left alone).
+
+### Balance (autoplay bot, 2 runs, sim time)
+- Phase 1 unchanged: 68.0 / 70.4 min. Summit open 68.5 / 70.8 min, magnet 72.2 / 74.2 min,
+  **Phase 2 certified 118.8 / 102.7 min** (Phase 2 ≈ 32–51 min for the bot; real players roughly 1–1.5 h).
+- Tuning: first pass (containers 16 s, $90K bond) finished the Summit in 23 min. A $200K bond was more than the
+  whole Summit pays once you've upgraded, so the bot waited 80+ min on the allowance. Final: containers 34 s,
+  beams 18 s, magnet $12K, bond $120K, Summit allowance $4/s. Logs in `shift-notes/pace-n2-*.txt`.
+
+### Save format
+- **v2** (same key `junkyard-yard-v1`): area arrays grow to 4 (padded, so v1 progress is kept exactly),
+  `phase2Done`, `vetGift`, `stats.lifted`. v1 saves migrate (tested).
+
+## 2026-12-01 (late): Phase 1 rebuild — first 3 areas
+
+The user found the old game "completed" after one run, so the game was rebuilt around a finite, climbing yard.
+Only the first three areas ship; later areas are roadmap only (see DESIGN.md).
+
+### Added
+- **Story:** the Department of Waste Enforcement orders you to clear and recycle the whole yard or go to prison.
+  Government letters at each step (notice, allowance, inspections, permits, hazmat warning, bond, certificate).
+- **Three terraced areas climbing north:** The Foothills (y 0), The Slopes (y 3), The Ridge (y 6), joined by
+  ramps blocked by a 🧱 Trash Wall (shovel) and a 🚧 Wreck Pile-up (digger), and gated by council permits that need
+  70% of the previous area cleared. A closed "Phase 2: The Summit" gate sits behind the Ridge.
+- **No respawn:** fixed seeded layouts; clearance % per area.
+- **Start with 1 item at a time.** Carrying upgrades (Bucket → Dumper) with item weights.
+- **Tools that unlock content:** 🪏 Shovel (mounds), 🌀 Vacuum (litter patches + pulls light junk), 🚜 Mini Digger
+  (car wrecks, bales; with an excavator model), ☣️ Hazmat Suit (toxic barrels, $300 bounty).
+- **Conveyor:** extendable belt (28 segments) brings the drop-off hopper into the yard, climbing the ramps;
+  belt speed upgrades.
+- **Crafting stations:** Can Crusher, Glass Kiln, Tyre Shredder, Repair Bench, Metal Forge.
+- **Your shop:** goods and finds go on the shelves; customers walk in from the road, queue and buy at a markup.
+  Upgrades: Shelves, Advertising, Fancy Displays. **Staff:** Cashier, Yard Hands.
+- Council allowance (renewable safety income, offline at 50%), Phase 1 Clean Land Bond ($25K).
+- Objective chain card, world labels, guide arrows, progress rings, vacuum radius ring.
+- Tests/tools: `tools/v2-test.mjs`, `tools/pace2.mjs`, `tools/v2-shots.mjs`, autoplay bot (`?autoplay=1`).
+
+### Removed (from this build)
+- Zones 1–4, prestige/Recycling Certificates, Certificate Shop, Collection Book, the area clearer, helper bots.
+  They're in git history (`2170c50`).
+
+### Save format
+- New key `junkyard-yard-v1` (v1). The old save is not touched or migrated, because the game is different.
+- Service worker cache `junkyard-yard-v1`.
+- Game code now lives in `game/` (was `src/`), so the live site can switch to the new build in one commit.
+
+## 2026-12-01 (evening): user decisions + GitHub Pages prep
+
+### Added
+- **🏪 Certificate Shop** in Store → ♻️ Recycle (the user chose "add a certificate shop"). Seven permanent perks
+  (Seed Money, Head-Start Kit, Mega Magnet, Blast Charge, Bot Dock, Night Shift, Lucky Finds) and three cosmetics
+  (Golden Hard Hat, Neon Vest, Gold-Plated Bots, all toggleable). Costs escalate, and the perks are bought with
+  **unspent** certificates, which are also the +10% bonus, so every buy is a trade-off shown in the confirm modal.
+  See DESIGN.md → Certificate Shop.
+- GitHub Pages: `.github/workflows/pages.yml` (deploys only the game files from `main`), `.gitignore`, `README.md`.
+- `tools/serve.mjs [port] [basePath]` can serve under a project-page base like `/junkyard-tycoon/`.
+- `tools/certshop-test.mjs`: subpath load, manifest resolution, v1/v2/v3 → v4 migration, shop buys via taps,
+  run-start perks after a recycle, and no console errors.
+
+### Changed
+- **E-Waste Mountain back to $250,000** (the user asked for more than $100K). Bot sim: Scrapyard 5.3 min,
+  E-Waste 12.8 min, Beach 19.9 min, which means roughly 17–22 min to E-Waste for a real player.
+- `index.html` and the manifest use explicit `./` relative paths. Service worker cache is now `junkyard-v4`.
+- The recycle screen's "Keeps" note mentions perks, cosmetics and the Collection Book.
+
+### Save format
+- Save **v4** adds `cshop`, `cosm`, `certsEarned` and `certsSpent`. v1, v2 and v3 saves migrate (tested).
+
 ## 2026-12-01 (afternoon shift)
 
 ### Added
