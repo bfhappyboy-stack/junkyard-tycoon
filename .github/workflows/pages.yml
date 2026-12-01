@@ -22,7 +22,7 @@ jobs:
         run: |
           mkdir -p site/icons
           cp index.html style.css sw.js manifest.webmanifest site/
-          cp -r src vendor site/
+          cp -r game2 vendor site/
           if [ -d icons ]; then cp icons/* site/icons/ || true; fi
           if [ -d tools/icon-b64 ]; then
             for f in tools/icon-b64/*.b64; do
