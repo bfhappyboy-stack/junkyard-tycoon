@@ -283,3 +283,29 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 .mbox button.bkcopy { display: block; width: 100%; max-width: none; background: linear-gradient(#80ed99, #52b788); box-shadow: 0 4px 0 #2d6a4f; font-size: 17px; padding: 12px; }
 .bkmsg { font-size: 13px; color: #2d6a4f; text-align: center; margin: 6px 0 2px; min-height: 18px; }
 .bknote { font-size: 12.5px; color: #6c757d; line-height: 1.4; margin-top: 8px; }
+/* 📜 Service Record (2026-12-03 pm) */
+.card.record { display: block; }
+.card.record .info { width: 100%; }
+.card.record .pbar { margin: 8px 0 10px; }
+.outfits { display: flex; gap: 6px; overflow-x: auto; touch-action: pan-x pan-y; padding: 2px 0 10px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.outfits::-webkit-scrollbar { display: none; }
+.outfits .outfit { flex: 0 0 auto; min-height: 40px; border: 0; border-radius: 20px; background: #e9ecef; color: #343a40; font: 700 13px system-ui, sans-serif; padding: 6px 12px; white-space: nowrap; }
+.outfits .outfit.on { background: #ffd60a; color: #3d2c00; box-shadow: inset 0 0 0 2px #e0a800; }
+.outfits .outfit.lockd { opacity: .55; }
+.outfits .outfit small { font-size: 11px; font-weight: 700; }
+.medals { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.medal { position: relative; background: #f1f3f5; border-radius: 12px; padding: 7px 6px 8px; text-align: center; min-height: 92px; display: flex; flex-direction: column; align-items: center; gap: 2px; filter: grayscale(1); opacity: .78; }
+.medal.got { background: linear-gradient(160deg, #fff3bf, #ffe066); filter: none; opacity: 1; box-shadow: inset 0 0 0 2px #f4c430; }
+.medal i { font-style: normal; font-size: 24px; line-height: 1.1; }
+.medal b { font-size: 12px; line-height: 1.15; color: #212529; }
+.medal span { font-size: 10.5px; line-height: 1.2; color: #6c757d; }
+.medal.got span { color: #6b5200; }
+.medal u { display: block; width: 86%; height: 5px; border-radius: 3px; background: #dee2e6; margin-top: auto; overflow: hidden; }
+.medal u s { display: block; height: 100%; background: #52b788; text-decoration: none; }
+.medal em { font-style: normal; font-size: 10px; color: #868e96; font-weight: 700; }
+.tab.medal-new::after, #storeBtn.medal-new::before { content: '📜'; position: absolute; top: -8px; font-size: 14px; line-height: 1; background: #fff3bf; border-radius: 10px; padding: 2px 3px; box-shadow: 0 0 0 2px #f4c430; animation: medalbob 1.2s ease-in-out infinite; }
+@keyframes medalbob { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(-8deg); } }
+.tab.medal-new::after { right: -2px; }
+#storeBtn.medal-new::before { left: -6px; }
+.medalnext { font-size: 12.5px; color: #495057; line-height: 1.45; margin: -2px 0 8px; }
+.medalnext b { color: #212529; white-space: nowrap; }

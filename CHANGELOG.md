@@ -1,5 +1,251 @@
 # Changelog: Junkyard Tycoon
 
+## 2026-12-03 (evening shift): Service Record, branch-kiosk assistants, tidier labels, broke-player wall hint
+
+*Most of this was built in an afternoon session that wasn't logged or published. This shift checked it, fixed and finished it, and published it.*
+
+### Added
+- **📜 Service Record** (🛒 Upgrades → 🗺️ Yard). 30 medals for yard milestones, such as your first sale, 1,000 pieces picked,
+  breaking a wall without its tool, a Spotless medal for clearing each area, 100 customer wishes, every station built and $1M in one contract.
+  Medals are **cosmetic only**: they unlock 7 hard-hat and vest outfits (Safety Green, Night Shift, Inspector, Recycler, Chrome Dome,
+  Yard Legend) and never change prices, speeds or walls. A new medal plays a chime and shows a toast. A 📜 badge sits on the Upgrades
+  button until you look. Medals and your outfit carry over to a new Ministry contract.
+- **🎯 Closest** line in the Service Record shows the three medals you're nearest to. Spotless medals show "% cleared".
+- **Shop Assistants at the branch kiosks.** Once hired, she also stands at every open right-side kiosk and waves when she steers a
+  customer to something you stock.
+- **Broke-player hint.** If you can't afford the purchase on your objective card, your pack is empty and nothing workable is left
+  in your open areas, the card now says *"Short of $2,000? Break the Wreck Pile-up by hand: slow, but free (it spills scrap)"*,
+  so a $0 player always sees the free way up. The card goes back to the purchase as soon as you can afford it.
+
+### Changed
+- **Less label clutter** in the dense areas. Overlapping world labels (stalls, pads, spots, characters) stack instead of piling up.
+  Tappable labels keep their place and plain info labels hide for a moment if there's no room. The test scan of areas 5–7 found 0 overlaps.
+- The Upgrades list only redraws when something on it changes, so a tap no longer lands on a button that was just replaced.
+- Code is now in **`game5/`**. Offline cache is `junkyard-yard-v12`. **Save v7** (adds the record and the outfit). v6 saves migrate,
+  and medals you'd already earned are awarded quietly with one summary toast.
+- Old `v2-test` / `summit-test` scripts (pre-Phase-3 economy) moved to `tools/retired/`.
+
+### Fixed
+- `pm2-test` had two timing flakes: the store opening during a letter, and the migration check running before the first record check. Both fixed.
+
+### Verified
+- New `tools/eve2-test.mjs`: 10/10 locally (the hint shows only when it should, Pile-up hand work at $0, Closest line, Spotless %, reload,
+  no console errors). `pm2-test` 20/20. gate 26/26, lots 32/32, pm 12/12, eve 17/17, morn 15/15. Full `am-play` real-touch tour
+  before and after: 0 errors.
+
+## 2026-12-03 (morning shift): x-ray silhouette, save backup codes, Shop Assistant
+
+### Added
+- **X-ray silhouette.** When a scrapped bus, junk heap, container, shop roof or wall stands between the camera and your worker,
+  the hidden parts draw as a soft blue outline on top, so you never lose yourself in the dense areas. It uses a stencil mask so
+  your own arms and hat never tint the rest of you. About 14 extra draw calls, no extra shadows.
+- **💾 Save backup codes** (🛒 Upgrades → 🗺️ Yard → Save backup). iPhone Safari can clear a website's data after a few weeks
+  unplayed, so you can now copy your whole yard as a text code (about 0.6 KB for a new yard, ~13 KB late game; keep it in Notes) and paste it back
+  with **Restore from code**. Restore shows *Backup vs Now* (cash, highest area, tier, earned) and needs a red confirm. The replaced
+  save is kept aside on the phone, damaged or foreign codes are refused with a clear message, and codes from older versions migrate
+  as normal. A restored code gets no offline allowance for the time it sat in Notes. One toast (never a popup) suggests a backup once
+  The Ridge is open. The game also asks the browser to keep its storage (`navigator.storage.persist()`).
+- **🛍️ Shop Assistant** (Shop → Staff, $6,000, max Lv 3, needs The Ridge). This is the wish-aware staff from the roadmap. When a customer's
+  💭 wish isn't on your shelves, there's a 30% chance per level that the assistant steers them to a kind of good or find you do stock,
+  so they still pay the +30% tip (🛍️🤩 float). Also +5 s queue patience per level. She stands beside the hub queue. It never adds stock or
+  raises base prices.
+
+### Changed
+- Code moved to **`game4/`** (breaking module change: new exports in `save.js`). Offline cache `junkyard-yard-v11`.
+  No save-format change (still v6; the Shop Assistant is a new key in `staff`, backup timestamps live outside the save).
+- Typing in a text box no longer feeds the keyboard movement keys.
+
+### Verified
+- `tools/morn-test.mjs` (new, real touch at 390×844): 15/15 locally and 15/15 on the live site. Covers x-ray parts, copying the backup code, a bad code,
+  restore + reload, the old save kept aside, hiring the Shop Assistant by tap, steered wishes, reload, and no console errors.
+- `tools/am-play.mjs` full real-touch tour (one item at a time, drop mid-belt, right-side shops, Pip trade / Ned hire card, walking past Pip
+  doesn't sell, $0 player breaks the Trash Wall by hand in 201 s sim, $350 catch-up bundle to the Slopes start, stations, store, dense areas,
+  reload). Run before and after the changes, locally and live, with 0 errors.
+- Regressions: gate-test 26/26, lots-test 32/32, pm-test 12/12, eve-test 17/17. v2-test is still 14/18, and the same 4 checks fail on the
+  pre-shift live build (it tests the old pre-Phase-3 economy).
+- Live: game4/ was staged and exercised from the live origin before the switch (`tools/morn-prelive.mjs`). After the switch, every live file
+  (index, style, sw, manifest, all 8 game4 modules) matches local byte for byte. The service worker controls the page with cache v11, and there are no
+  console errors (`tools/morn-live.mjs`).
+
+## 2026-12-02 (evening shift): Bullion Refinery, sound pass, instanced dense areas
+*(Entry backfilled on 2026-12-03 from the evening commit `f94b594`. That shift did not write a changelog entry.)*
+
+### Added
+- **⚗️ Bullion Refinery**, a Summit-tier **chain** station ($45,000, needs The Summit). It sits last on the belt and takes Repair Bench /
+  Metal Forge goods made from junk worth ≥ $120, and refines Gold or Copper Bullion (×1.35 +0.1/level, 2.2× slower, small buffer).
+- **Sound pass + haptics:** yard ambience, per-tool hit sounds, a 🔊 → 🔉 (effects only) → 🔇 mute cycle, and Sound & feel toggles in 🛒 Upgrades → Yard.
+  Vibration where the browser allows it (iPhone Safari doesn't).
+- **Instanced junk meshes** in the dense areas (fewer draw calls in Contempt Peak).
+
+### Fixed
+- Pad-label and HUD-label tap fixes (labels hidden under the HUD don't catch taps).
+
+### Changed
+- Code moved to `game3/`, offline cache `junkyard-yard-v10`.
+
+## 2026-12-02 (afternoon shift): controls, customer wishes, HUD polish
+
+### Fixed
+- **Tapping near the yard-entrance station pads no longer pops Upgrades open.** An unbuilt pad's price label is big and sits on the
+  main path, so tap-to-walk taps kept landing on it. Now a pad label tapped from more than ~4.5 m away walks you to the pad; tapped up
+  close it opens that station's card. While you carry junk the label still lets taps through, so you can walk to the belt and drop.
+- **Hiring asks first.** A tap on a hire character (Ned, Mina, Brick, Lila, Harlan, Suki, Bertha) or their label opens a hire card
+  with the price and what the level does (*Not now* / *Hire · $600*). A stray tap near the left camp used to spend $600+ at once.
+  Trades (Pip, Greta, Cora, Ivo, Quinn, Morris, Vale) never cost cash, so they stay one tap.
+- **A drag that starts on a world label (a station, stall, character or till name) now moves the joystick**, instead of being
+  swallowed or opening the label on release. A short tap still fires the label.
+- **Ghost taps:** the browser's follow-up click after a label tap can no longer close the sheet it just opened or press a Buy
+  button / modal button that appeared under your finger.
+- World labels near the screen edge are kept fully on screen (long character labels used to be cut off).
+- **HUD:** the allowance (🏛️ +$14/s) no longer gets cut off in The Condemned Heights. When the area pill is tight its progress
+  bar hides first, then the name ellipsizes. Allowance shows short (+$0.40/s, +$1.5/s, +$14/s).
+- **Toasts** ("Packed Junk Heap: needs the Bulldozer") sit just under the HUD instead of on top of the objective card.
+- The objective card wraps onto two lines instead of cutting off ("Drop it on the ♻️ conveyor (anywhere along the …").
+
+### Added
+- **Customer wishes 💭.** About 45% of customers come in for something specific: 💎 a rare find, or one kind of crafted good
+  (🫙 Glassware, 🟫 Rubber Mats, ✨ Refurbished, 🗿 Scrap Art) from a station you've built. A thought bubble over their head shows it
+  (green ring when it's on your shelves). If it's in stock they take it and add a **+30% tip** (🤩 float). If not, they buy any item
+  as before, so a wish never makes a sale worse. It rewards stocking a mix of finds and goods from several stations.
+  🛒 Upgrades → 🏪 Shop lists what the waiting customers want right now (✓ when you have it).
+
+### Changed
+- Customer patience bars update in 5% steps (fewer label re-layouts per frame with several queues open).
+- Offline cache `junkyard-yard-v9`. No save-format change (save v6; wishes live on the customer, which isn't saved).
+
+### Verified
+- `tools/pm-test.mjs` (new, real touch at 390×844): 10/10. Covers the pad label from afar and up close, a till tap, a wish
+  bubble and a tipped sale, the shop-tab wish list, the Condemned Heights HUD, toast placement, reload, and no console errors.
+- `tools/am-play.mjs` full real-touch review, plus the regression suites (see the shift notes).
+
+## 2026-12-02: Mini-game spots and timed boosts
+
+### Added
+- **34 mini-game spots hidden in the yard** (2 / 3 / 3 / 4 / 6 / 7 / 9 per area, more in the denser ones): 🕹️ Broken Arcade Cabinet, 🎰 Rusty
+  Slot Machine, 🧰 Locked Toolbox, 🎱 Old Pinball Table and 🛞 Tyre-Stack Toss. They glow and show a label when you get close, and
+  about 40% are buried under junk (half sunk and locked until you clear the junk on top).
+- **Four quick touch games (5–20 s):** stop the needle in the zone, tap rush, repeat the pattern, and whack the bolts (not the bombs).
+- **Timed boosts with a HUD countdown:** ⚡ Speed (×1.2–1.45 walking and pickup), 💪 Strength (×1.4–1.8 on *everything* you break: walls by
+  tool and by hand, heavy objects, slabs, buses…), 🍀 Lucky (×1.1–1.2 sell value). A better score gives a stronger and longer boost,
+  a poor score gives nothing. Playing the same boost again adds time up to a cap (never multiplies).
+- Each spot has a 5-minute cooldown and 3 plays, then it is worn out. Boost timers only run while you play (nothing ticks offline).
+
+### Changed
+- The yard is paused (and the 3D draw skipped) while a mini-game is open.
+- Save version 6 (v5 saves migrate with no spot state and no boosts; all progress kept). Offline cache junkyard-yard-v8.
+- Spots reset with a new prestige contract, and a new tier rolls a different spot layout.
+
+## 2026-12-02: Prestige — Ministry contracts, Merit Badges and tiers
+
+### Added
+- **New contracts (prestige):** clear 85% of Contempt Peak and the Ministry offers a new contract on a harder copy of the yard.
+  Sign it in 🛒 Upgrades → 🏛️ Yard. A danger dialog lists what you keep and lose and the new tier's difficulty, and needs an
+  "I understand" tick before it resets anything.
+- **Tiers:** each contract is harder. Prices +40%, walls +30% and pickup time +12% per tier. More junk (+20% loose, +10% heavy per
+  tier, up to tier IV). Item values rise only +10% per tier. Same 7 areas, 1 pickup at a time, no respawns.
+- **Merit Badges 🎖️** (4 + up to 10 for how much of the yard you cleared + 2 per tier + 1 per bond) buy small permanent perks:
+  Haggler, Head-Start Belt, Rainy-Day Fund, Calloused Hands, Old Friends, a Golden Hard Hat and a Ministry Hi-Vis vest.
+- HUD tier chip, two new Ministry letters, and a final objective pointing at the new contract.
+
+### Changed
+- Save version 5 (v4 saves migrate to tier I with no badges and keep all progress). Offline cache junkyard-yard-v7.
+- Bond amounts and their objective text follow the tier's prices.
+
+## 2026-12-02: Phase 3 — three bigger, much denser areas, plus new pickup tools, staff and store upgrades
+
+### Added
+- **Three new areas above The Summit:** 🚫 **The Quarantine Tip** (66×64 m), 🏚️ **The Condemned Heights** (76×74 m) and ⚖️ **Contempt Peak** (88×84 m).
+  - They hold 1,406, 2,217 and 3,056 pieces of junk. The Summit holds 402.
+  - Junk is packed into stacked piles, and wading through a pile slows you down.
+  - New heavy junk: washing machines, vending machines, generators, anchor chains and gas cylinders. New big objects: concrete slabs, packed junk heaps and scrapped buses.
+- **New walls, no fees:**
+  - Quarantine Barrier: 🔨 Jackhammer.
+  - Junk Landslide: 🛻 Bulldozer.
+  - Scrap Barricade: ⚡ Plasma Cutter.
+  - Each is 11–21 minutes by hand even with max Gloves, or 70–110 s with the right tool.
+- **Pickup upgrades:**
+  - 🦾 Grabber Arm (more reach).
+  - 🤲 Multi-Grab Rake (several items per grab).
+  - 🛸 Auto-Grab Drone (picks junk up for you).
+  - Five more carry levels, up to a 96-capacity Mega Hauler.
+  - Higher Vacuum and Magnet caps.
+- **Staff:** 🦺 Heavy Hauler, 🧮 Belt Sorter and 📋 Foreman.
+- **Store:** 🏬 Back-Room Warehouse, 🪧 Motorway Billboard and 💎 VIP Collectors.
+- **New characters:** Quinn, Harlan, Old Morris, Suki, Warden Vale and Big Bertha. Each new area also has a branch shop on the right.
+- **Conveyor catch-up** into each new area: $1,600 / $2,700 / $8,000 from a full belt.
+- **Story:** new letters and objectives for each new area.
+
+### Saves
+- Save v4. Old saves keep everything (money, tools, staff, stations, open areas, belt). The new areas start locked and full. Service worker cache: `junkyard-yard-v6`.
+
+### Tests
+- `tools/p3-test.mjs` (43 checks) covers:
+  - areas, sizes, density and walls;
+  - catch-up belt;
+  - every new upgrade, the new characters and no-respawn;
+  - v3→v4 migration.
+- `gate-test`, `tap-reach-test` and `lots-test` are updated for 7 areas.
+
+## 2026-12-02 (early): tap-to-trade fix, cheaper conveyor catch-up to a new area
+
+A player on The Slopes found that "tap to trade" on Greta and Mina only moved their character, and that extending the conveyor into the next area felt too expensive.
+
+### Fixed
+- **Tap to trade / hire actually works on iPhone.** World labels were often created while you were still far away, with `pointer-events: none` and no click handler; walking close later showed the name but taps fell through to the canvas and issued a walk. Labels now keep their handler and become tappable when they appear. A touch on the person or their stall also opens trade or hire. Empty ground still walks you there. If your pack is empty or has no matching junk, they say so instead of walking you.
+
+### Changed
+- **Extend to the start of a newly opened area is a reasonable bundle.** Once the wall is down, if the hopper has not reached that area's entrance, 🛤️ Conveyor → Extend buys every remaining segment to that start in one go, at $35 / $70 / $140 per segment (Slopes / Ridge / Summit). From the depot that is $350 to the Slopes entrance; from the end of the Foothills it is $840 to the Ridge entrance. Segments further *into* an area keep the old $20 / $120 / $400 / $700 × 1.16ⁿ prices, so the rest of the belt stays a progression. There is still no cash fee to enter an area.
+
+### Tests
+- `tools/tap-reach-test.mjs`: iPhone touch (pointerType touch) at 390×844 — label/character/stall taps trade or hire, empty-pack explains what is needed, empty ground still walks, conveyor catch-up is affordable and in-area prices remain.
+
+
+## 2026-12-01 (late): drop anywhere, shops on the right, characters on the left
+
+Players asked to drop junk onto the conveyor at any point, to have a shop they can still see on the right of every area, and to meet interesting characters on the left who can be hired or traded with.
+
+### Added
+- **Drop on the conveyor anywhere along the built belt**, not only at the green hopper. Items land where you stand and ride on through the stations to the depot. The hopper still works. You cannot drop on unbuilt belt past the end. A green ring and a “Drop junk on the conveyor” label follow the nearest built segment. Yard hands use the nearest built point too.
+- **A shop on the right of every area.** The original HQ shop stays at the entrance. Each terrace gets a branch kiosk on the east side, sharing the same stock. Customers can visit any open branch. A hired cashier serves every till; without one you can stand at any branch to serve.
+- **A wayside camp on the left of every area**, with distinct hire and trade characters. Stand close and tap their name (walking past does not auto-sell):
+  - **Pip** (Foothills) buys pack junk at ×1.15 depot price.
+  - **Ned**, **Mina**, **Brick** and **Lila** hire or train Yard Hands and the Cashier at the same prices as 🛒 Shop → Staff.
+  - **Greta** (Slopes) crafts matching junk into goods at ×2 — worse than a real station (×2.5–3).
+  - **Cora** (Ridge) pawns a find or shop good instantly at ×1.25 — below the shop’s ×1.5 markup.
+  - **Ivo** (Summit) buys pack junk at ×1.2, handy at the top of the mountain.
+- Trading is useful when the belt is a long walk, but it is never a free win or a softlock: rates stay below the craft-and-shop path, and nobody buys from you and sells back cheaper.
+
+### Unchanged
+- No cash fees to reach the next area. Walls are still the only gates. Phase 3 stays coming soon.
+
+### Tests
+- `tools/lots-test.mjs`: mid-belt drops in the hub and the Foothills, no drop on unbuilt belt, shops on the right, characters on the left, hire and trade rates, at 390×844, with no console errors.
+
+
+## 2026-12-01 (late night): no cash permits — walls are the gate
+
+A player reached the next stage with no money after picking the area clean, and could not move on.
+Cash fees to enter the next area are gone.
+
+### Changed
+- **No cash permits.** The $600 Slopes, $2,000 Ridge and $2,500 Summit permits are removed. Breaking the
+  wall opens the next terrace for free. The $25K Phase 1 bond and $120K Summit bond are optional honours
+  and no longer lock the next area.
+- **Walls are hard, not impossible.** The Trash Wall, Wreck Pile-up and Fallen Crane can be dug by hand
+  (about 3, 7 and 9 minutes). The right tool is many times faster (28 s / 40 s / 55 s at level 1), and
+  higher tool levels are faster still.
+- **Walls spill junk** when they come down, so a broke player who already cleared the loose rubbish can
+  still earn and walk up.
+- **Pack HUD:** carrying one heavy item over capacity (you can always carry one thing) no longer reads
+  as e.g. 5/1. It shows 5/5 and a full bar.
+- The store's 🗺️ Yard tab lists area progress and optional bonds; there is no buy-a-permit button.
+- Save **v3**: refunds already-paid permit fees once, and opens the next area immediately if its wall
+  was already cleared. Progress is kept. A letter explains the refund.
+
+### Tests
+- `tools/gate-test.mjs`: 26 checks, including a scripted $0 / area-cleared / unpaid-permit save, at
+  390×844, with no console errors. Passes at `/` and `/junkyard-tycoon/`.
+
 ## 2026-12-01 (night): Phase 2 — The Summit, veteran welcome letter, home-screen icons
 
 ### Added
