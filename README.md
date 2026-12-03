@@ -19,7 +19,7 @@ It's a plain static site with no build step. Serve the folder with any static se
 
 ## Files
 - `index.html`, `style.css`: UI shell
-- `game2/`: game code (versioned folder: each breaking live deploy stages a new folder, then switches `index.html`) (`main.js` game loop, `config.js` all economy numbers, `story.js` letters + objectives, `ui.js`, `meshes.js`, `audio.js`, `save.js`)
+- `game4/`: game code (versioned folder: each breaking live deploy stages a new folder, then switches `index.html`) (`main.js` game loop, `config.js` all economy numbers, `story.js` letters + objectives, `ui.js`, `meshes.js`, `audio.js`, `save.js`)
 - `vendor/three.module.min.js`: Three.js r160
 - `manifest.webmanifest`, `sw.js`, `icons/`: PWA (Home Screen) support
 - `DESIGN.md`: design and economy, `CHANGELOG.md`: what changed
