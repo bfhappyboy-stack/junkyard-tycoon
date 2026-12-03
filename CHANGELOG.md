@@ -26,12 +26,15 @@
 - Old `v2-test` / `summit-test` scripts (pre-Phase-3 economy) moved to `tools/retired/`.
 
 ### Fixed
+- Vibration is skipped until your first tap. Before that, Chrome blocked it and logged a console error, seen once on the live tour (iPhone has no web vibration anyway).
 - `pm2-test` had two timing flakes: the store opening during a letter, and the migration check running before the first record check. Both fixed.
 
 ### Verified
 - New `tools/eve2-test.mjs`: 10/10 locally (the hint shows only when it should, Pile-up hand work at $0, Closest line, Spotless %, reload,
   no console errors). `pm2-test` 20/20. gate 26/26, lots 32/32, pm 12/12, eve 17/17, morn 15/15. Full `am-play` real-touch tour
   before and after: 0 errors.
+- **Live** (https://bfhappyboy-stack.github.io/): the service worker controls the page with cache `junkyard-yard-v12`, runs `./game5/main.js`, and all 13 files
+  match local byte for byte with 0 console/HTTP errors. Live results: eve2 10/10, pm2 20/20, full am-play tour 0 errors.
 
 ## 2026-12-03 (morning shift): x-ray silhouette, save backup codes, Shop Assistant
 
