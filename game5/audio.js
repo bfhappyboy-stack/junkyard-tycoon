@@ -97,6 +97,7 @@ const HAPTIC = { light: 8, pick: 10, buy: [12, 30, 18], heavy: [30, 40, 60], err
 export let hapticCount = 0;
 export function haptic(kind) {
   if (!audio.haptics || !canVibrate()) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return; // before the first tap Chrome blocks it and logs a console error
   try { navigator.vibrate(HAPTIC[kind] || 10); hapticCount++; } catch (e) { /* ignored */ }
 }
 
