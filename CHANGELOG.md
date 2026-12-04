@@ -1,5 +1,42 @@
 # Changelog: Junkyard Tycoon
 
+## 2026-12-04 (morning shift): hub shop you can actually use, smarter tap-to-walk, kiosk crowds, outfit previews
+
+### Fixed
+- **Tapping the hub shop now takes you to the till.** The big roof hides the counter from the default camera, so a tap on the shop
+  (roof, walls, counter or display rack) used to walk you into its back wall and stop. Now any tap on the shop, or on its
+  🏪 *Junk & Treasure* sign, walks you to the yellow serve ring. Branch kiosks work the same way. Characters still come first, so a tap on Pip, Ned or Greta still opens their trade/hire,
+  and empty ground still just walks.
+- **Tap-to-walk goes round buildings.** If the straight line to where you tapped crosses the hub shop, counter, rack, a kiosk, a camp
+  or the depot, you now walk round its corner (one or two waypoints) instead of stopping at the wall.
+- **The hub roof and walls fade** to see-through while you stand under or behind the shop, so you can see yourself, the rack and the counter.
+  They go solid again when you step out.
+- Two review scripts were stale. `am-play` tapped the hub till from off-screen, so it never served anyone. It now stands in view and serves.
+  `eve2-test` flaked once when a late letter swallowed the Upgrades taps under heavy CPU load; it now retries.
+
+### Changed
+- **Customers come to you.** Half of all walk-ins head for the open shop nearest you; the rest pick any open shop at random, as before.
+  With all 7 areas open, 6 in 7 customers used to queue at kiosks you couldn't see, and most walked off. Prices, patience and how often customers come are unchanged.
+- **Each kiosk has its own crowd** (looks only). You'll see bikers on the Slopes, mechanics on the Ridge, hikers on the Summit, clinic staff at the Quarantine Tip,
+  a demolition crew in hi-vis lime/blue on the Condemned Heights (never orange/yellow, so they don't look like you) and suits at Contempt Peak.
+  The hub keeps its mixed town crowd.
+- **Outfit chips show a preview** (🛒 Upgrades → 🗺️ Yard): a little worker in each outfit's hat and vest colours instead of just an emoji.
+  Locked outfits show greyed out.
+- **Safety Green unlocks at 2 medals** (was 3). A pacing check with the autoplay bot found the first outfit arrived at 23 min; it now arrives at about 7 min.
+  Medals stay cosmetic only. Yard Legend (28) still only comes after Contempt Peak.
+- Code is now in **`game6/`**. Offline cache is `junkyard-yard-v13`. No save-format change (still v7).
+
+### Verified
+- New `tools/fri-test.mjs` (real touch at 390×844): 16/16 locally and 16/16 on the live site.
+- Regressions, local: gate 26/26 (root and `/junkyard-tycoon/`), lots 32/32, pm 12/12, eve 17/17, morn 15/15, pm2 20/20, eve2 10/10.
+- Full `am-play` real-touch tour before and after the changes: 0 errors. Checked: one item at a time, drops mid-belt, right-side shops in the Foothills and Slopes,
+  Pip trade and Ned hire card, walking past Pip doesn't sell, a $0 player breaks the Trash Wall by hand in 201 s sim, the $350 catch-up
+  extend, stations, the hub till tap (now serves a customer: +$585), Contempt Peak picks 8 vs 25.9 per minute without/with upgrades, reload.
+- `tools/fri-medals.mjs` medal pacing (bot, fresh yard): medals #2 at 6.7 min, #6 at 50 min, #10 at 79 min, #20 at 199 min. All 7 areas were 100% by about 265 min.
+- **Live** (https://bfhappyboy-stack.github.io/): game6 was staged and exercised from the live origin before the switch (0 errors). After the switch,
+  the service worker controls the page with cache `junkyard-yard-v13` and runs `./game6/main.js`. All 13 files match local byte for byte,
+  with 0 console/HTTP errors. Live results: fri 16/16, pm2 20/20, eve2 10/10.
+
 ## 2026-12-03 (evening shift): Service Record, branch-kiosk assistants, tidier labels, broke-player wall hint
 
 *Most of this was built in an afternoon session that wasn't logged or published. This shift checked it, fixed and finished it, and published it.*
