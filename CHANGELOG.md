@@ -1,5 +1,34 @@
 # Changelog: Junkyard Tycoon
 
+## 2026-12-05 (morning shift): 🛎️ kiosk queue bell, 📦 Stocked Up medal, hub awning fade
+
+### Finished (from an unlogged 4 Dec afternoon session)
+- A `game7/` folder from 4 Dec afternoon had the kiosk-queue logic in `main.js` but not the HUD part (`ui.setBell`, `sfx.bell` didn't exist).
+  That build would have thrown an error every frame, so it was never published. This shift finished it, tested it and shipped it.
+
+### Added
+- **🛎️ Kiosk queue bell.** If you have no Cashier and customers are queueing at a shop you're not standing at, a white pill appears bottom left,
+  for example "🛎️ 2 waiting · at the Slopes kiosk". A bar along its bottom shows how much patience the most impatient customer has left (it turns red when low),
+  and a soft two-note chime plays (at most once every 25 s per shop). **Tap the pill to walk there.** You go round the shop and, if it's one terrace up or down, up or down the ramp.
+  It only shows for shops 9–75 m away and at most one terrace from you. It hides while you stand at that till, and whenever you have a Cashier.
+  It's only a hint: prices, patience and how often customers come are unchanged.
+- **📦 Stocked Up medal**: have 10 items on your shop shelves at once (needs two 🗄️ Shelves upgrades, $290 total). It fills the 23–50 min gap between
+  medals #3 and #6. Cosmetic only. There are now 31 medals. Outfit thresholds are unchanged, so Yard Legend still needs 28.
+
+### Changed
+- **The hub shop's awning stripes and sign board now fade with the roof and walls** while you're under or behind the shop, so the rack is clear from behind.
+- Code is now in **`game7/`**. Offline cache is `junkyard-yard-v14`. No save-format change (still v7; a new medal id just shows up in the record).
+
+### Verified
+- New `tools/sat-test.mjs` (real touch, 390×844): 12/12 locally and 12/12 on the live site. It checks that the bell shows for a Slopes queue seen from the Foothills,
+  that it sits bottom left clear of Upgrades, and that a tap walks you via the ramp to the right till and the customer gets served. It also checks that the bell hides at the till and with a Cashier,
+  the Stocked Up medal, the awning/sign fade in and out, reload, and that there are 0 console/HTTP errors.
+- Regressions, local: fri 16/16, gate 26/26 (root and `/junkyard-tycoon/`), lots 32/32, pm 12/12, eve 17/17, morn 15/15, pm2 20/20 (now expects 31 medals), eve2 10/10.
+- `am-play` real-touch tour: 0 errors. It checked one item at a time, drops mid-belt, right-side shops in the Foothills and Slopes, Pip trade, the Ned hire card, that walking past Pip doesn't sell,
+  that a $0 player breaks the Trash Wall by hand in 201 s, the $350 catch-up extend, stations, the hub till tap (served, +$743), Contempt Peak picks 9 vs 25.9 per minute without/with upgrades, and reload.
+- **Live**: game7 was staged and loaded from the live origin first (morn-prelive: 9 modules, v7, 0 errors), then index/style/sw were switched.
+  morn-live: SW controls the page, cache `junkyard-yard-v14`, script `./game7/main.js`, all 13 files byte-identical, 0 errors. Live results: sat 12/12, fri 16/16, pm2 20/20, live-check 0 errors.
+
 ## 2026-12-04 (morning shift): hub shop you can actually use, smarter tap-to-walk, kiosk crowds, outfit previews
 
 ### Fixed
