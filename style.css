@@ -26,7 +26,7 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 .round.sm { width: 40px; height: 40px; font-size: 18px; }
 
 #bottom { position: fixed; left: 0; right: 0; bottom: 0; padding: 0 calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 16px); display: flex; justify-content: flex-end; align-items: flex-end; gap: 14px; pointer-events: none; z-index: 6; }
-#storeBtn { pointer-events: auto; position: relative; background: linear-gradient(#ffd60a, #ffb703); font-size: 20px; font-weight: 900; padding: 16px 24px; border-radius: 22px; box-shadow: 0 5px 0 #c77d00, 0 8px 18px rgba(0,0,0,.2); }
+#storeBtn { pointer-events: auto; position: relative; flex: none; white-space: nowrap; background: linear-gradient(#ffd60a, #ffb703); font-size: 20px; font-weight: 900; padding: 16px 24px; border-radius: 22px; box-shadow: 0 5px 0 #c77d00, 0 8px 18px rgba(0,0,0,.2); }
 #storeBtn:active { transform: translateY(3px); box-shadow: 0 2px 0 #c77d00; }
 #storeBadge { display: none; position: absolute; top: -6px; right: -6px; width: 22px; height: 22px; border-radius: 50%; background: #e63946; border: 3px solid #fff; animation: bump 1s infinite; }
 #clearBtn { display: none; position: relative; width: 70px; height: 70px; font-size: 32px; overflow: hidden; background: #fff3b0; box-shadow: 0 5px 0 #c9a227; }
@@ -39,9 +39,10 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 #knob { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -26px 0 0 -26px; border-radius: 50%; background: rgba(255,255,255,.85); box-shadow: 0 3px 8px rgba(0,0,0,.25); }
 
 #floats, #gates { position: fixed; inset: 0; pointer-events: none; overflow: hidden; }
-.float { position: absolute; left: 0; top: 0; font-weight: 900; white-space: nowrap; will-change: transform; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
-.float.cash { color: #ffd60a; font-size: 30px; -webkit-text-stroke: 1.5px #7a5c00; }
-.float.cash-sm { color: #80ed99; font-size: 18px; -webkit-text-stroke: 1px #1b4332; }
+.float { position: absolute; left: 0; top: 0; font-weight: 900; white-space: nowrap; will-change: transform; text-shadow: 0 2px 0 rgba(0,0,0,.25); paint-order: stroke fill; }
+/* 2026-12-05 pm: thicker outline + dark halo so cash pops reads over the orange hub roof and the sand */
+.float.cash { color: #ffe14d; font-size: 30px; -webkit-text-stroke: 3px #5c4300; text-shadow: 0 0 6px rgba(0,0,0,.55), 0 3px 0 rgba(0,0,0,.35); }
+.float.cash-sm { color: #80ed99; font-size: 18px; -webkit-text-stroke: 2px #1b4332; text-shadow: 0 0 5px rgba(0,0,0,.5); }
 .float.bot { color: #80ffdb; font-size: 16px; -webkit-text-stroke: 1px #023e8a; }
 .float.icon { font-size: 22px; }
 .float.rare { color: #fff3b0; font-size: 22px; -webkit-text-stroke: 1px #7a5c00; }
@@ -73,7 +74,7 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 .card .ic { font-size: 30px; width: 44px; text-align: center; }
 .card .info { flex: 1; min-width: 0; }
 .card .nm { font-weight: 900; font-size: 15px; }
-.card .lv { font-size: 11px; background: #264653; color: #fff; padding: 1px 6px; border-radius: 8px; vertical-align: middle; }
+.card .lv { white-space: nowrap; display: inline-block; font-size: 11px; background: #264653; color: #fff; padding: 1px 6px; border-radius: 8px; vertical-align: middle; }
 .card .tier { font-size: 11px; color: #9c6644; font-weight: 700; }
 .card .ds { font-size: 12px; color: #666; margin: 2px 0; }
 .card .fx { font-size: 12px; color: #2d6a4f; }
@@ -313,7 +314,7 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 .medalnext b { color: #212529; white-space: nowrap; }
 
 /* 🛎️ kiosk queue cue (2026-12-05) */
-#bellBtn { display: none; pointer-events: auto; position: relative; margin-right: auto; align-items: center; gap: 8px; max-width: 58vw; padding: 9px 14px 11px 10px; border-radius: 18px; background: #fff; color: #1d3557; text-align: left; box-shadow: 0 4px 0 #b8c4d6, 0 6px 14px rgba(0,0,0,.2); overflow: hidden; }
+#bellBtn { display: none; pointer-events: auto; position: relative; margin-right: auto; align-items: center; gap: 6px; min-width: 0; flex: 0 1 auto; max-width: 58vw; padding: 9px 10px 11px 9px; border-radius: 18px; background: #fff; color: #1d3557; text-align: left; box-shadow: 0 4px 0 #b8c4d6, 0 6px 14px rgba(0,0,0,.2); overflow: hidden; }
 #bellBtn.show { display: flex; animation: bump .5s 2; }
 #bellBtn i { font-style: normal; font-size: 24px; }
 #bellBtn span { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
@@ -322,4 +323,6 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 #bellBtn u { position: absolute; left: 0; bottom: 0; height: 4px; background: #2a9d8f; transition: width .25s; }
 #bellBtn.low u { background: #e63946; }
 #bellBtn.going { opacity: .75; }
+#bellBtn em { font-style: normal; flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #e9f5f3; color: #2a9d8f; font-size: 15px; font-weight: 900; transition: transform .3s; }
+#bellBtn.low em { background: #fde8ea; color: #e63946; }
 #bellBtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b8c4d6; }

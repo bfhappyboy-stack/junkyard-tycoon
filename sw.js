@@ -1,5 +1,5 @@
 // Network-first service worker: always tries fresh files, falls back to cache offline.
-const CACHE = 'junkyard-yard-v14';
+const CACHE = 'junkyard-yard-v15';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
   caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('junkyard-yard-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

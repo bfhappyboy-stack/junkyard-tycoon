@@ -1,5 +1,39 @@
 # Changelog: Junkyard Tycoon
 
+## 2026-12-05 (evening shift): readable cash pops, labels clear of the buttons, bell pill names (+ the afternoon game8 polish)
+
+### Finished (from an unlogged 5 Dec afternoon session)
+- A `game8/` folder from 5 Dec afternoon (13:53–14:28) wasn't in git or the CHANGELOG. It was game7 plus small polish, and its own test (`tools/sat-pm-test.mjs`) was there.
+  I checked it (diff against game7, all suites) and it was finished and working, so it ships in this release:
+  - **The camera starts on the player** after a reload. It used to swoop up from terrace height 0, so high up (Contempt Peak) you sat under the HUD for a second or two.
+  - **🛎️ The bell pill has an arrow** pointing towards the waiting till (8 directions), and the pill + arrow fit next to a one-line Upgrades button.
+  - **🛎️ Shop bell chime setting** (🛒 Upgrades → 🗺️ Yard): mutes just the chime. Saved, survives reload, old saves default to on (new `noChime` save field, no version change).
+  - **📦 Stocked Up medal now needs 8 items** (was 10). At 10 the pacing bot got it in the same minute as medals #4–#7, so it didn't fill the gap; at 8 it lands at ~51 min
+    between craft100 and serve50 (`shift-notes/medals-2026-12-05-pm-{before,after}.txt`).
+  - A toast fired while the game loads no longer sits on the objective card; "1 hand"/"1 hauler" wording; Lv badges never wrap; cash pops have a thicker outline and dark halo.
+
+### Fixed
+- **Cash pops no longer print over each other.** Two sales at a till in the same moment, a 💎 VIP second item or a wish tip used to stack the numbers on one spot
+  ("+$$5̶2̶0"). Pops that start on top of a young one now stack upwards, one line each, spaced by their own height. They also appear in place at once (no first-frame jump).
+- **World labels stay clear of the bottom buttons.** Station pad labels near the bottom edge (Glass Kiln, Tyre Shredder, Can Crusher…) used to sit half under the
+  🛒 Upgrades button or the 🛎️ bell pill, where you couldn't read or tap them. The buttons now count as already-placed labels, so a label moves up clear of them at once,
+  or hides if it would have to move too far.
+- **Bell pill names are never cut off.** "Junk & Treasu…", "Condemned Heights ki…" etc. were clipped at 390 px. The pill now uses short names (Hub shop, Foothills/Slopes/Ridge/
+  Summit/Quarantine/Heights/Contempt kiosk) and slightly tighter padding; all 8 fit beside the Upgrades button.
+
+### Changed
+- Code is now in **`game8/`**. Offline cache is `junkyard-yard-v15`. Save format still v7 (`noChime` is just a new optional field).
+
+### Verified
+- New `tools/sat-eve-test.mjs` (real touch, 390×844): 8/8 locally. Against the old live build (game7) it fails the 3 checks it should (pops overlap 100%, pad labels under Upgrades).
+- `tools/sat-pm-test.mjs` (afternoon checks) 16/16; it now retries opening the Yard tab if a late letter swallows the taps (it flaked once under heavy CPU load, like eve2 did).
+- Regressions, local (all with game8): sat 12/12, fri 16/16, pm2 20/20, eve2 10/10, morn 15/15, eve 17/17, pm 12/12, gate 26/26 (root and `/junkyard-tycoon/`), lots 32/32.
+  (eve-test flaked once when a late letter popped up between closing modals and the 📳 tap; it now retries that tap.)
+- `am-play` real-touch tour: 0 errors. One item at a time, mid-belt drops, right-side shops (Foothills, Slopes), Pip trade, Ned hire card, walking past Pip doesn't sell,
+  a $0 player breaks the Trash Wall by hand in 201 s, $350 catch-up extend, stations, hub till tap, Contempt Peak picks 9 vs 25.9 per minute without/with upgrades, reload.
+- **Live**: game8 staged in 3 commits and loaded from the live origin first (morn-prelive: 9 modules, v7, 0 errors), then index/style/sw switched.
+  morn-live: SW controls the page, cache `junkyard-yard-v15`, script `./game8/main.js`, all 13 files byte-identical, 0 errors. Live: sat-eve 8/8, sat-pm 16/16, sat 12/12, live-check 0 errors.
+
 ## 2026-12-05 (morning shift): 🛎️ kiosk queue bell, 📦 Stocked Up medal, hub awning fade
 
 ### Finished (from an unlogged 4 Dec afternoon session)
