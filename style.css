@@ -326,3 +326,30 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 #bellBtn em { font-style: normal; flex: none; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #e9f5f3; color: #2a9d8f; font-size: 15px; font-weight: 900; transition: transform .3s; }
 #bellBtn.low em { background: #fde8ea; color: #e63946; }
 #bellBtn:active { transform: translateY(2px); box-shadow: 0 2px 0 #b8c4d6; }
+
+/* 2026-12-06: 🏁 Certified Clean stamp banner */
+#stamp { position: fixed; z-index: 8; left: 50%; top: 40%; transform: translate(-50%, -50%); pointer-events: none; opacity: 0; }
+#stamp.show { animation: stampIn 3.8s ease-out forwards; }
+#stamp .st-box { transform: rotate(-6deg); background: rgba(255,255,255,.94); border: 5px double #2d9a5f; outline: 3px solid #2d9a5f; outline-offset: 3px;
+  border-radius: 14px; padding: 12px 20px 10px; text-align: center; width: max-content; max-width: 82vw; box-shadow: 0 10px 30px rgba(0,0,0,.25); color: #1b4332; }
+#stamp .st-top { font-weight: 900; font-size: 25px; letter-spacing: 1.5px; color: #2d9a5f; }
+#stamp .st-area { font-weight: 900; font-size: 19px; margin-top: 2px; }
+#stamp .st-quip { font-weight: 600; font-size: 14px; color: #40514a; margin-top: 6px; line-height: 1.3; white-space: normal; }
+#stamp .st-n { display: inline-block; margin-top: 8px; font-weight: 800; font-size: 13px; background: #2d9a5f; color: #fff; border-radius: 999px; padding: 3px 10px; }
+@keyframes stampIn {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(2.3); }
+  9% { opacity: 1; transform: translate(-50%, -50%) scale(.94); }
+  14% { transform: translate(-50%, -50%) scale(1.03); }
+  18% { transform: translate(-50%, -50%) scale(1); }
+  86% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -54%) scale(.96); }
+}
+
+/* 2026-12-06 pm: 🔍 last-bits finder: the area pill turns green and becomes a button (tap = walk to the nearest piece left) */
+#hud .row2 .zone.find { pointer-events: auto; cursor: pointer; background: rgba(35,140,85,.92); box-shadow: 0 0 0 2px #80ed99 inset; animation: findPulse 1.6s ease-in-out infinite; }
+#hud .row2 .zone.find:active { transform: translateY(1px); }
+@keyframes findPulse { 50% { box-shadow: 0 0 0 2px #b7f5c5 inset, 0 0 10px rgba(128,237,153,.7); } }
+#findArrow { position: fixed; left: 0; top: 0; z-index: 5; width: 42px; height: 42px; border-radius: 50%; background: rgba(35,140,85,.92); border: 2px solid #b7f5c5;
+  display: none; place-items: center; pointer-events: none; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+#findArrow.show { display: grid; }
+#findArrow i { font-style: normal; color: #fff; font-size: 20px; line-height: 1; }

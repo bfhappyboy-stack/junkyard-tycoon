@@ -1,5 +1,54 @@
 # Changelog: Junkyard Tycoon
 
+## 2026-12-06 (Sunday): 🏁 Certified Clean ending (morning) + 🔍 last-bits finder (afternoon)
+
+### Morning session (07:46–08:33, game9, SW v16): logged here because it had no entry
+- An unlogged morning session built **`game9/`**, tested it (`tools/sun-test.mjs` 19/19, all regressions in `shift-notes/sun-logs/`) and **published it**
+  (live commits 08:28–08:30 London: game9 in 3 parts, then index/style/sw with cache `junkyard-yard-v16`). It never wrote the CHANGELOG, DESIGN or a shift note, and it didn't commit to git locally.
+  This afternoon I checked it: the live files were byte-identical to local `game9/`, and sun-test passed again 19/19. What it added:
+  - **🏁 Certified Clean.** When an open area reaches spotless (≥99.5%, the same rule as the Spotless medals), the inspector stamps it. You get a big
+    non-blocking "✅ CERTIFIED CLEAN" stamp banner with a one-line quip and "n / 7 areas certified", a stamp sound + haptic, confetti, a waving green flag
+    rising at the area entrance (left of the ramp), "· ✅ Clean" in the area pill and "✅ Certified clean" on the Yard card. **No cash**: it's a story beat, not a reward.
+    The stamp waits until any open letter/mini-game is closed, and it shows one area at a time. Old saves that already have spotless areas get their flags silently on load (no banner storm).
+  - **⚖️ CASE CLOSED ending**: once all 7 areas are certified, a letter from Inspector Grimshaw drops the charges and shows your total time. It only shows once per contract tier.
+  - The first "🎒 Pack full!" toast is skipped (the objective card already says "Drop it on the conveyor"). Later it says "Drop **them**" when you carry more than one.
+  - A mini-game spot you walked to now waits for an open letter to close before its prompt opens.
+  - Save: new optional `clean` field (list of certified areas), sanitized on load; still v7, no migration needed.
+  - The session's last probe (`tools/sun-summit-left.mjs`) was checking why the pacing bot sat at 99% in the Summit for 70+ min. Re-run this afternoon:
+    the Summit reached 100% and got certified (`shift-notes/sun2-logs/summit-left.txt`). So it was the bot wandering, not a softlock. That stall led to the finder below.
+
+### Added (afternoon, game10, SW v17)
+- **🔍 Last-bits finder.** When the area you're in is ≥95% cleared and has ≤20 pieces left (and isn't certified yet), each remaining piece gets a bobbing
+  green arrow with a faint light beam. The area pill turns green and reads e.g. "The Summit · 🔍 3 left". If the nearest piece is off screen, a round green
+  arrow sits on the screen edge pointing at it. **Tap the green pill to walk to the nearest piece** (round buildings and up/down ramps, like the bell).
+  Clearing works exactly as before: same items, same tools, same walls. The finder only stops the "where's the last can?" hunt that was keeping areas from being certified.
+  The pill only takes taps while it's green (otherwise taps go through to the game as before). In the dense areas the finder only appears near the end, because ≤20 pieces is usually ≥99.5% there.
+
+### Fixed
+- The CASE CLOSED letter's button said "A free worker!", but there's no worker. It now says "Free at last! 🎉".
+
+### Changed
+- Code is now in **`game10/`**. Offline cache is `junkyard-yard-v17`. Save format unchanged (v7).
+
+### Checked, no change
+- **Shop chip over capacity** (roadmap): stock is only added while it's below capacity, and capacity never shrinks in play (a new contract empties the shop).
+  So "10/4" can only come from tests that push stock directly. Closed.
+- **Medal pacing past 55 min** (roadmap; 323-min bot run in `shift-notes/sun-logs/medals-300.txt`): #10 55.5, #11 58.9, #12 68.6, #13 94.7, #14 95.8, #15 119.9, #16 126.2, #17 145.9, #18 153.5,
+  #19 194.3, #20 197.1, then the Spotless medals at 232–316 min. The biggest gaps are 26 min (69→95) and 41 min (154→194). The bot never trades or hires every staff kind,
+  so Regular and Full Crew would fill some of that for real players. No thresholds changed; noted under "what's next".
+
+### Verified
+- New `tools/sun-pm-test.mjs` (real touch, 390×844): 14/14 locally and **14/14 on the live site**. It checks no finder at 50%, 3 arrows + "🔍 3 left" pill, the pill fits at 390 px
+  and only takes taps while green, the off-screen edge arrow, a real tap on the pill walks to the nearest piece and clears it, finder off + ✅ Clean once certified,
+  Contempt Peak with 30 left (none) and with 10 left (10 arrows), the finder after a reload, the case-closed button, and 0 console/HTTP errors.
+- Regressions, local with game10: sun 19/19, sat-eve 8/8, sat-pm 16/16, sat 12/12, fri 16/16, pm2 20/20, eve2 10/10, morn 15/15, eve 17/17, pm 12/12,
+  gate 26/26 (root and `/junkyard-tycoon/`), lots 32/32.
+- `am-play` real-touch tour on game10: 0 errors. It checked one item at a time, mid-belt drops, the right-side shop (Foothills till tap), Pip trade, Ned hire card, that walking past Pip doesn't sell,
+  that a $0 player breaks the Trash Wall by hand in 201 s, the $350 catch-up extend to the start of The Slopes, Greta, stations, a hub till serve (+$833), Contempt Peak 9 vs 25.9 picks/min without/with upgrades, and reload.
+- **Live**: game10 staged in 3 commits and loaded from the live origin first (morn-prelive: 9 modules, v7, 0 errors), then index/style/sw switched.
+  morn-live: SW controls the page, cache `junkyard-yard-v17`, script `./game10/main.js`, all 13 files byte-identical, 0 errors. Live: sun-pm 14/14, sun 19/19, sat 12/12, live-check 0 errors.
+- `bfhappyboy-stack/junkyard-tycoon` synced (game10 + index/style/sw + CHANGELOG).
+
 ## 2026-12-05 (evening shift): readable cash pops, labels clear of the buttons, bell pill names (+ the afternoon game8 polish)
 
 ### Finished (from an unlogged 5 Dec afternoon session)
