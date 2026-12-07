@@ -1,5 +1,95 @@
 # Changelog: Junkyard Tycoon
 
+## 2026-12-07 (Monday evening): 🧱 walls keep their progress + progress bar and time left, 🎯 junk is tossed onto the belt
+
+Shipped as **`game12/`**, offline cache **`junkyard-yard-v19`**. Save format still v7 (one new optional field, `wallWork`; old saves load unchanged).
+
+First finished the afternoon shift: `game11` (SW v18) had already gone live at 14:34 London; re-ran `mon2-test` (18/18) and live `sun-pm` (14/14, the afternoon run had
+hit a one-off reload abort), checked all 12 live files match local byte for byte, filled in the afternoon entry's test results and committed it.
+
+### Fixed
+- **Walls no longer lose half their progress when you step away.** Any job you walked away from lost 50% of its progress. That is fine for a 1-second pickup,
+  but walls take minutes by hand (Trash Wall ~3 min, Quarantine Barrier ~18 min, Scrap Barricade ~35 min with bare hands), and the shop bell, a customer,
+  a trader or a letter could pull a broke player away and cost them minutes. Walls now keep their progress (other jobs still lose half, as before).
+- **Wall progress survives a reload.** It was in memory only, so if iOS threw the page away during a long hand-dig the wall went back to 0%.
+  It is now saved (`wallWork`, capped below 100%, cleared when the wall falls and on a new contract). The work needed is exactly the same.
+
+### Changed
+- **Wall labels show a progress bar and the time left.** Before digging: "🧱 Trash Wall · ~4 min by hand · it's free, just slow · 🪏 Shovel: ~28s — much faster".
+  While digging by hand: "10% ▰▱▱ · ~3 min left by hand · progress kept". With the tool: "5% ▰▱▱ · ~2 min left". The time comes from the real work rate
+  (Gloves, boosts and tool level included). Labels fit at 390 px (widest: Quarantine Barrier, 247 px).
+
+### Added (juice)
+- **Dropped junk is tossed onto the belt.** Items arc from the top of your stack onto the belt (~0.3 s, a little spin), land with a squash and a puff of dust,
+  and make a soft thud (heavier items thud lower). A dumped pack spreads across the belt in 6 lanes instead of one blob. Yard hands toss their loads too,
+  and goods pop out of stations with a squash. Purely visual: the item counts on the belt from the moment you drop it, so pay, stations and timing are unchanged.
+
+### Verified
+- New `tools/eve7-test.mjs` (real touch, 390×844): **17/17** locally and **17/17 on the live site**.
+- Regressions on local game12 (sequential): all pass — mon2 18/18, mon 23/23 (2 timing checks failed once under a load average of ~8 from other jobs on the box and passed on a quiet re-run), sun-eve 14/14 (its folder check now accepts game11 or newer), sun-pm 14/14, sun 19/19, sat-eve 8/8, sat-pm 16/16, sat 12/12, fri 16/16, pm2 20/20, eve2 10/10, morn 15/15, eve 17/17, pm 12/12, sun-eve-medals 7/7, gate (root + `/junkyard-tycoon/`) no errors, lots 32/32, am-play tour (1-item pickup, drops on the belt, right-side shops, Pip/Ned/Greta taps, walking past never sells, $0 wall by hand, catch-up belt, stations, till, dense areas with/without upgrades, reload) no errors. Logs: `shift-notes/eve7-logs/`
+- Live: `game12/` staged in 3 commits, then index/style/sw (SW `junkyard-yard-v19`) at ~20:35 London. All 12 live files byte-identical to local (md5); live boot check no console/HTTP errors; live `eve7-test` 17/17. Source mirror `junkyard-tycoon` synced to game12 (was on game10).
+
+## 2026-12-07 (Monday): 🗺️ area title cards, ground texture, adaptive resolution (morning) + 🔍 finder for the big areas, 2 medals for the last gaps, card/toast overlap fix (afternoon)
+
+Shipped together with the unpublished Sunday-evening work (away allowance on app switch, iPhone sound recovery, 2 medals) as **`game11/`**, offline cache **`junkyard-yard-v18`**. Save format unchanged (v7).
+
+### Morning session (07:46–08:35, logged here because it had no entry; not published then)
+- **🗺️ Area title card.** Walking into an open area shows a short card that fades by itself: "AREA 3 / 7 · ▲ 6 m", the name, % cleared and pieces left,
+  and the tools the remaining junk still needs (🔒 not owned / ✓ owned). In the dense areas it adds "⚠️ Dense junk slows you down. Upgrades help:" with the pickup helpers.
+  It never blocks taps, waits while a letter or mini-game is open, shows at most once a minute per area, and not on load. A certified area just says ✅ Certified clean.
+- **Ground texture.** The terraces, hub and ramps get a soft procedural dirt texture (patches, tyre ruts, hairline cracks, gravel), plus more oil stains in the big areas, so the yards don't read as flat colour.
+- **Adaptive resolution for slow phones.** If the median frame over 3 s is slower than ~28 fps, the pixel ratio steps down 2 → 1.75 → 1.5 → 1.25 (never lower, never back up, so no flicker). 28 fps so Low Power Mode's 30 fps cap doesn't trigger it.
+- Tests: `tools/mon-test.mjs` 23/23.
+
+### Afternoon session (13:48–, this shift)
+#### Changed
+- **🔍 Last-bits finder now helps in the big dense areas.** It used to start at ≤20 pieces left. In the Tip / Heights / Peak (980–2,105 pieces) that was past 99%,
+  and certification (99.5%) came a few pieces later, so the finder hardly ever showed where hunting stragglers is hardest. It now starts at ≤3% of the area's pieces
+  (Tip 30, Heights 46, Peak 64; the four small areas keep 20) and still needs ≥95% cleared. Green arrows go on the **nearest 20** (re-sorted as you move), the pill counts all of them,
+  and tapping it walks you to the nearest. The work itself is unchanged: same pieces, same tools, same 99.5% certification.
+- **Area pill uses the short name while finding** ("Tip · 🔍 30 left", "Peak · 🔍 64 left"). "The Quarantine Tip · 🔍 30 l…" was cut off at 390 px.
+
+#### Fixed
+- **Area title card and toasts no longer print over each other.** The card sat at a fixed 168 px and the toast under the HUD, so e.g. the backup-code tip covered the card's name.
+  The card now sits under the HUD, or under a toast while one is showing, and glides back up when the toast goes.
+
+#### Added
+- **Two cosmetic medals (35 in total)** after measuring the medal gaps past 1 h with a bot that also trades with the left-side characters and hires one of every staff kind
+  (`tools/mon2-medals.mjs`, `?bottrade=1`; bot-only, no effect on play). That bot still had two ~32-min gaps (84→115 and 156→188 min):
+  💸 **Half a Million** (earn $500K in one contract; 92 min in the trading run, 116 min in the plain run) and 🧗 **Contempt of Court** (clear a quarter of Contempt Peak; 172 / 181 min).
+  Longest gap after: 29 min (trading run), 26 min (plain run; was 41 min on Sunday). Outfit thresholds unchanged. Logs: `shift-notes/mon2-logs/medals-*.txt`, `medal-gaps-summary.txt`.
+
+#### Verified
+- New `tools/mon2-test.mjs` (real touch, 390×844): **18/18** (14:11, re-run 19:57 London: 18/18)
+- Regressions on local game11 (sequential; parallel runs on this box time out under software GL): all pass — mon 23/23, sun-eve 14/14, sun-pm 14/14, sun 19/19, sat-eve 8/8, sat-pm 16/16, sat 12/12, fri 16/16, pm2 20/20, eve2 10/10, morn 15/15, eve 17/17, pm 12/12, sun-eve-medals 7/7, gate (root + `/junkyard-tycoon/`) no errors, lots 32/32, am-play tour no errors. Logs: `shift-notes/mon2-logs/`
+- Live: published as `game11/` (3 staged commits) + index/style/sw (SW `junkyard-yard-v18`) at 14:34 London. All 12 live files byte-identical to local (md5). Live mon2 18/18, live mon 23/23, live boot check no console/HTTP errors; live sun-pm hit a one-off `page.reload` abort at 14:37 and passed 14/14 on re-run in the evening shift (19:58 London).
+
+## 2026-12-06 (Sunday evening): 🏛️ away allowance when you come back to the app, iPhone sound after app switches, 2 more medals
+
+### Fixed
+- **The away allowance now pays when you switch back to the game, not only after a reload.** On iPhone, switching apps and coming back
+  usually resumes the page without reloading it. Before this fix the council allowance for the time away was only paid when iOS had thrown the page
+  away, so most real breaks paid nothing. Tested at 390×844: after 2 h in the background the old build paid $0. Now:
+  - a break shorter than 15 min gets a toast ("🏛️ Allowance while you were away (5m): +$60"), a cash sound and a cash bump, but no letter in your way;
+  - a longer break gets the usual 🏛️ Welcome back letter;
+  - the rate is the same as before (50% of the allowance, capped at 6 h, nothing under 60 s), so it isn't easier than a reload. It can't pay twice
+    (repeated visibility/pageshow events), and it also covers Safari's back/forward cache restore.
+- **Sound comes back after a phone call, Siri or an app switch on iPhone.** Safari can leave the audio context "interrupted", and the game only
+  retried while it was "suspended". It now retries on any non-running state, on every tap end (iOS counts touchend as a gesture, but not always pointerdown)
+  and when the context changes state. Mute is still respected. *Only partly testable headless:* the suspend/resume path is tested, but the iOS "interrupted" state isn't.
+
+### Added
+- **Two more cosmetic medals (33 in total)** in the longest gaps between medals in a fresh 230-min bot run (`shift-notes/sun3-logs/medals-stats.txt`):
+  💵 **Quarter Million** (earn $250K in one contract, ~86 min, in the 78→101 min gap) and 🛍️ **Corner-Shop Legend** (serve 1,000 customers, ~200 min,
+  in the 165→220 min gap). They're cosmetic only. Outfit thresholds are unchanged. An old save that's already past them gets the normal medal toast once.
+
+### Changed
+- Code is now in **`game11/`**. Offline cache is `junkyard-yard-v18`. Save format unchanged (v7).
+
+### Verified
+- New `tools/sun-eve-test.mjs` (real touch, 390×844): 14/14 (`shift-notes/sun3-logs/`). This work was **not published on Sunday**; it stayed local in
+  `game11/` and went live with the Monday 7 Dec afternoon shift (see that entry), re-tested there (sun-eve 14/14, medals test updated to 35 medals).
+
 ## 2026-12-06 (Sunday): 🏁 Certified Clean ending (morning) + 🔍 last-bits finder (afternoon)
 
 ### Morning session (07:46–08:33, game9, SW v16): logged here because it had no entry

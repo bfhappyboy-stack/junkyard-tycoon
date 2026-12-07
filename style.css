@@ -185,6 +185,10 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 .wlabel.go { border-color: #80ed99; }
 .wlabel.lock { background: rgba(157,2,8,.8); }
 .wlabel.small { font-size: 11px; padding: 4px 8px; }
+/* 2026-12-07 eve: wall progress bar + time left */
+.wlabel .wbar { display: block; height: 5px; margin: 4px auto 2px; width: 150px; border-radius: 3px; background: rgba(255,255,255,.18); overflow: hidden; }
+.wlabel .wbar i { display: block; height: 100%; background: linear-gradient(90deg, #80ed99, #ffd60a); border-radius: 3px; transition: width .3s; }
+.wlabel .weta { display: block; font-size: 11px; font-weight: 700; opacity: .9; }
 .wlabel.bubble { background: #fff; padding: 4px; border-radius: 10px; }
 .pat { display: block; width: 34px; height: 6px; border-radius: 4px; background: linear-gradient(90deg, #e63946, #ffd60a, #52b788) 0 0 / calc(34px / max(var(--p), .01)) 100% no-repeat; background-size: 34px 100%; clip-path: inset(0 calc((1 - var(--p)) * 100%) 0 0); }
 #work { position: fixed; left: 0; top: 0; width: 44px; height: 44px; display: none; align-items: center; justify-content: center; pointer-events: none; }
@@ -353,3 +357,18 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
   display: none; place-items: center; pointer-events: none; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
 #findArrow.show { display: grid; }
 #findArrow i { font-style: normal; color: #fff; font-size: 20px; line-height: 1; }
+
+/* 2026-12-07: 🗺️ area title card (non-blocking) */
+#atitle { position: fixed; z-index: 6; left: 50%; top: calc(env(safe-area-inset-top) + 168px); transition: top .25s ease-out; transform: translate(-50%, 0); pointer-events: none; opacity: 0; width: max-content; max-width: 92vw; }
+#atitle.show { animation: atIn 4.2s ease-out forwards; }
+#atitle .at-box { text-align: center; background: rgba(28,32,38,.78); color: #fff; border-radius: 16px; padding: 7px 14px 8px; box-shadow: 0 8px 24px rgba(0,0,0,.25); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+#atitle .at-box.dense { background: rgba(48,26,26,.82); }
+#atitle .at-top { font-weight: 800; font-size: 11px; letter-spacing: 1.6px; color: #ffd166; }
+#atitle .at-name { font-weight: 900; font-size: 24px; line-height: 1.15; letter-spacing: .3px; text-shadow: 0 2px 0 rgba(0,0,0,.25); }
+#atitle .at-st { font-weight: 700; font-size: 13px; color: #d8e2dc; margin-top: 2px; }
+#atitle .at-warn { font-weight: 700; font-size: 12px; color: #ffb4a2; margin-top: 3px; white-space: normal; }
+#atitle .at-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 3px 4px; margin-top: 5px; max-width: 340px; margin-left: auto; margin-right: auto; }
+#atitle .at-chips span { font-weight: 800; font-size: 11px; border-radius: 999px; padding: 2px 7px; }
+#atitle .at-chips .have { background: #2d9a5f; color: #fff; }
+#atitle .at-chips .need { background: rgba(255,255,255,.16); color: #f1f1f1; }
+@keyframes atIn { 0% { opacity: 0; transform: translate(-50%, -12px) scale(.96); } 8% { opacity: 1; transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
