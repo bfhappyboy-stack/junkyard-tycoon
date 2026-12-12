@@ -1,5 +1,150 @@
 # Changelog: Junkyard Tycoon
 
+## 2026-12-12 (Saturday afternoon): 🚀 game17 is LIVE (brings game13–game17 to players), SW `junkyard-yard-v22`
+
+No new game code this shift: the job was getting the unpublished work out. Live had been on `game12/` / v19 since 7 Dec.
+
+- **Published** to bfhappyboy-stack.github.io (branch main) with the GitHub connector: `game17/` staged first in 3 commits (main/ui/audio;
+  config/meshes/minigames/save; story/record), then `index.html` (→ `./game17/main.js`), `style.css`, `sw.js` (`junkyard-yard-v22`, never live before) in
+  one switch commit. `manifest.webmanifest`, `.nojekyll`, `vendor/three.module.min.js` were already identical on live. Icons are data URIs (no `icons/` needed).
+- **Live verified** (Playwright, 390×844 touch, SW enabled, `tools/sat-pm/live-verify.mjs`): page loads `./game17/main.js` and all 9 game17 modules,
+  no console / page errors, no HTTP ≥ 400, SW controls the page with cache `junkyard-yard-v22` only, `#floats` z-index 5 (game17 change), tap-to-walk moves the
+  player. Byte-for-byte: index.html, sw.js, style.css, manifest, vendor three.js and all 9 `game17/*.js` fetched from live match local.
+  Screenshot: `screenshots-review/2026-12-12-pm-live17-02-play.png`.
+- **Mirror** bfhappyboy-stack/junkyard-tycoon synced (game17 + index/style/sw).
+- **Pre-publish regression on local game17** (sequential, one browser at a time): `sat-am/sat-test` 16/16, `am-play` tour clean (1-item pickup, belt drops,
+  right shops, Pip/Ned taps, walking past Pip sells nothing, $0 hand-dig of the Trash Wall ~201 s with scrap, $350 catch-up bundle, dense areas 8 → 26
+  pickups/min, reload keeps progress, no console errors), `gate-test` 26/26. Morning run on the same code: tue 15/15, mon2 18/18, eve7 17/17, pm-tue 15/15,
+  lots 32/32, new-test15 7/7, wed-eve/eve-test 9/10 (check C timing: title card not up yet when sampled; passed on reruns). Logs: `shift-notes/sat-pm-logs/`.
+- game18 was not started (shift time ran out after the deploy).
+
+## 2026-12-12 (Saturday morning): 🪧 toast queue tidy, 💰 cash pops over labels, 🎒 pack-full says how far the belt is (game17, NOT published)
+
+Built as **`game17/`** (local index.html → game17, sw.js → `junkyard-yard-v22`), **not published**: shift stopped before the deploy.
+**Correction:** the 10 Dec entry below says game16 / v21 shipped. It never did: live is still **`game12/`**, SW **`junkyard-yard-v19`** (checked 12 Dec,
+live repo's last commit is 7 Dec). game13–game17 are all unpublished.
+
+- **Toast queue behind a title card:** toasts now have a kind. Context hints (needs a tool, pack full, spot not playable, trade needs junk) are merged
+  (newest hint wins), dropped if they waited > 6 s, and dropped first when the queue is full; medals/finds are kept. Queued toasts show shorter (≤ 2.6 s) while more wait.
+- **Cash pops draw over world labels** (`#floats` z-index 5; Pip's "+$3" was hidden behind his name tag).
+- **Pack full far from the belt** (> 30 m): toast gives the distance ("conveyor is 404 m back: follow the green arrow") and, at most every 3 min when
+  the conveyor can be extended, points at 🛒 Upgrades → Conveyor.
+- Tests: new `tools/sat-am/sat-test.mjs` 16/16; `tue-test` 15/15, `mon2-test` 18/18 (title-card checks updated to "one banner at a time"),
+  `eve7-test` 17/17; `wed-eve/eve-test` check B now waits for its own toast. pm-tue/lots/gate/new-test15/eve-test regression run was cut off by the end of shift.
+- Play-test: `am-play` on local game16 clean (all tour checks pass, no console errors); running live + local at once starves swiftshader (cause of Thursday pm's screenshot timeouts).
+
+## 2026-12-10 (Thursday morning): 🗺️ one banner at a time, finished: toasts no longer pop up in the gap before the area title card
+
+Shipped as **`game16/`**, offline cache **`junkyard-yard-v21`**. This deploy also brings the unpublished 8 Dec morning → 9 Dec evening work
+(`game13/`, `game14/`, `game15/`) to players for the first time. Save format unchanged (v7, optional `objWork`).
+
+### Play-test (local game16 + live game12, real touch, 390×844)
+- `am-play` tour on local game16 and on live game12: both clean and the same. 1-item pickup, single drops on the belt away from the hopper, right-side
+  shops (Foothills, Slopes), Pip trade / Ned hire / Greta taps, walking past Pip sells nothing, $0 player digs the Trash Wall by hand (~200 s, spills scrap),
+  catch-up conveyor bundle to the start of The Slopes ($350), stations, till + customers, dense areas with and without upgrades (9 → 27 pickups/min in
+  Contempt Peak), reload keeps progress. No console errors.
+- Save migration: a save written by **live game12** (v7) loads in game16 with cash, areas, belt, tools and cleared objects kept; with part-done wall
+  progress (`wallWork` 42%) and a part-done big object (`objWork` 37%) added, both come back, also after a reload (`tools/thu-am/migrate*.mjs`, 5/5 + 4/4).
+- Last evening's failing checks were re-run on the unchanged game15 code (as game16 before edits): `wed-eve/eve-test` **10/10**, `wed-eve/new-test15` **7/7**.
+  Both failures were timing in the tests, not bugs: the headless browser runs the game at ~5 fps, game time (`state.t`) advances at ~¼ of real time, and the
+  title card is scheduled on game time, so the card came seconds late and the checks sampled before it was up; the ⏸️ pointer tap check wanted >2 m in 3 s
+  of real time, and in dense junk at ~5 fps the player covered ~2–3.5 m. The same traces did show one real gap (below).
+
+### Fixed
+- **A toast no longer pops up in the gap before the area title card.** Walking from one area into the next took the old card down, and a toast that had
+  stepped aside for it came straight back, only to step aside again ~0.4 s later when the new card arrived (toast → card → toast flicker). Now, while a
+  title card is on its way, waiting toasts keep waiting, and a new toast waits too.
+- **The area title card arrives on time on a slow phone.** Its 0.4 s delay (and the once-a-minute rule for showing it again) ran on game time, which runs
+  slower than real time when frames are slow, and it was only checked every 0.5 s of game time. Both now use real time and are checked every frame.
+- **Waiting toasts come back when the card fades, not 0.6 s later.** The card's 4.2 s CSS animation fades out over its last 15%, but the card still counted
+  as "up" until the 4.2 s timer, so held toasts waited behind an invisible card. The card now counts as up only while it is clearly visible (before the
+  fade-out, or opacity ≥ 0.2 during it).
+- **A toast that stepped aside is no longer lost** when it had under 1.2 s left; it comes back and shows for at least 1.6 s. The same hint waiting twice
+  (e.g. the "needs the Mini Digger" hint) is queued once.
+- A letter opening in the last 0.6 s of the card used to leave the card up behind the letter (the card tracking stopped at 3.6 s); now 4.2 s.
+
+### Verified
+- `wed-eve/eve-test` 9/10 on game16: the one fail is check B "waiting toast shows after the card", where a 🎮 mini-game-spot toast ("Broken Arcade Cabinet")
+  that the game queued first came back before the test's own toast. Both came back, in order, so this is the test expecting one specific text.
+- `wed-eve/new-test15` 7/7, `tue-test` 15/15, `pm-tue-test` 15/15, `eve7-test` 17/17, `lots-test` 32/32, `gate-test` 26/26.
+- `mon2-test` 16/18: its two title-card/toast checks expect the old layout (card placed below a visible toast). Since the 9 Dec evening "one banner at a time"
+  change the toast waits instead, so they fail on game15 as well (16/18). Outdated checks, not a bug.
+
+## 2026-12-09 (Wednesday evening): 🪧 one banner at a time under the HUD, ⏸️ edge pointer clear of the title card
+
+Built as **`game15/`**, not published (live stayed `game12/`). Save format unchanged (v7). Logged on 10 Dec from the code comments and `shift-notes/wed-eve-logs/`.
+
+- **One banner at a time.** Walking into a dense area shows the 🗺️ area title card, and the "needs the Mini Digger" hint (or the backup-code tip) often
+  popped up at the same moment: objective card + toast + title card stacked over ~40% of the phone screen. While the title card is on screen a new toast waits;
+  a toast already showing steps aside and comes back with its remaining time once the card has gone.
+- **⏸️ edge pointer vertical safe band.** The badge used a fixed top limit (210 px), so with the part-done object ahead of you it sat under the area title card
+  (z-index 6 over the badge's 5). The band now starts under whatever is showing at the top (HUD, toast, title card) and ends above the bottom buttons; on the
+  bottom edge it slides sideways clear of 🛒 Upgrades / 🛎️ bell. Dark outer ring so the badge reads on yellow buses / containers.
+- **Title card "% cleared · N pieces left" updated every frame** (it ran on the 0.5 s story tick, so it lagged the HUD pill, and on a slow phone the ~4 s card
+  could fade before the update came).
+- Tests that evening (`shift-notes/wed-eve-logs/`): `eve-test` 7–9/10 and `new-test15` 5–7/7 over several runs (timing, see 10 Dec); `pm-tue` regression 15/15;
+  `am-play` clean.
+
+## 2026-12-09 (Wednesday morning + afternoon): ⏸️ edge pointer to part-done big objects, pieces-left counts pieces, ⏸️ label clamp
+
+Built into **`game14/`** (the folder was updated in place on 9 Dec), not published. Save format unchanged (v7). Logged on 10 Dec from the code comments and
+`shift-notes/wed-am-logs/`, `shift-notes/wed-pm-logs/`.
+
+- **⏸️ off-screen edge pointer (pm):** the ⏸️ label only shows within 16 m; in the big dense areas (up to 88×84 m) walking off to sell left the half-done
+  container / bus with no hint. When no ⏸️ label is on screen but a part-done big object exists in this area, a yellow edge badge "⏸️ NN%" points at the
+  nearest one; tap it to walk back. Pointer only, the work is unchanged.
+- **Title card in step with the HUD pill (pm):** the card's "% cleared · N pieces left" was a snapshot from when you walked in, so e.g. "94% cleared ·
+  72 pieces left" sat next to the pill "🔍 70 left". It now updates while on screen.
+- **Pieces, not objects (am):** the finder pill and the title card's "pieces left" counted objects, so a fresh Quarantine Tip said "980 pieces left" while the
+  Yard tab said 1,406 pieces. Both now count pieces (including what heavy objects still hold).
+- **⏸️ label clamp (am):** a ⏸️ label whose object was ahead of you, up under the HUD, slid down to just under the HUD instead of vanishing.
+- Tests: `wed-pm` `pm-tue` 15/15 final, `mon2` 18/18 baseline; `am-play` clean.
+
+## 2026-12-08 (Tuesday afternoon + evening): 💾 part-done big objects saved, 🧲 eased magnet lift, 🔍 finder starts at 95%
+
+Built as **`game14/`**, not published. Save format still v7 (new optional field `objWork`). Logged on 10 Dec from the code comments and `shift-notes/tue-pm-logs/`,
+`shift-notes/tue-eve-logs/`.
+
+- **Part-done big objects are saved** (`objWork`: [[area, object id, work]], still save v7), so a half-lifted container or half-broken bus survives a reload or
+  iOS throwing the page away, like `wallWork` for walls. Saves without it load unchanged.
+- **🧲 Magnet lift on resume:** walking off a part-lifted container / beam stack used to drop it straight to the ground, and coming back it jumped straight up
+  to its lifted height. The visual height now eases down over ~0.5 s and back up over ~0.4 s. Cosmetic only.
+- **Finder counts pieces:** the limit was 3% of the area's objects, fewer than the ~5% of pieces left at 95% in the dense areas, so e.g. The Quarantine Tip only
+  got its finder at ~97.9%. Pieces left ≤ 5% of the area's pieces is exactly "≥95% cleared", so the finder now starts at ~95% in every area and for every
+  clearing order. Same pieces, same tools: only the hint comes earlier.
+- Tests (8 Dec evening): `tue-test` 15/15, `mon2` 15/18 (its finder checks still expected the old object-count limits).
+
+## 2026-12-08 (Tuesday morning): ⏸️ big yard objects keep their progress, 🔊 the belt toss is audible on a phone
+
+Built as **`game13/`**. **Never published on its own**: it went live later inside `game16/` (10 Dec morning, SW `junkyard-yard-v21`).
+Save format unchanged (v7; nothing new is saved).
+
+### Play-test (local + live, real touch, 390×844)
+- Live `eve7-test` 17/17 on game12. Local `am-play` tour clean: 1-item pickup, drops on the belt away from the hopper, right-side shops (Foothills, Slopes), Pip trade / Ned hire / Greta taps,
+  walking past Pip sells nothing, $0 player digs the Trash Wall by hand (201 s, spills scrap), catch-up conveyor bundle to the start of The Slopes ($350), stations, till + customers,
+  dense areas with and without upgrades (8 → 26 pickups/min in Contempt Peak), reload. No console errors.
+- New probe in The Quarantine Tip found the real annoyance in the dense areas: a tap-walk away from a 📦 container brushed past a second container, the magnet started on that
+  one, and the first silently **lost half its progress**. Big objects sit next to each other in these areas, so this happened all the time.
+- Sound check (`tools/tue-sfx-level.mjs`, offline render, band an iPhone speaker plays): the belt-toss landing peaked ~30 dB under the cash chime there, so on a phone it was silent.
+
+### Fixed
+- **Big yard objects keep their progress when you step away** (containers, beam stacks, buses, heaps, slabs, wrecks, bales, mounds, barrels…), like the walls since last night.
+  The work needed is exactly the same (same rate, same total time), so no area is easier; you just don't lose work you already did. Loose items still lose half (1-second lifts).
+  Kept in memory only (not saved; the jobs are 3–60 s).
+- **Toss landing is audible on a phone.** Added a short mid "clack" (band-passed ~1–1.6 kHz, lower for heavier junk) over the low thud. Phone-band level is now ~15 dB under the
+  cash chime and close to the station "craft" sound (was ~30 dB under). A dumped pack lands as a burst, so at most one landing sound plays every 45 ms.
+
+### Added
+- **⏸️ part-done label.** Up to 3 nearby big objects you left part-done show a small yellow-edged label, "⏸️ 📦 35%" with a mini bar. Tap it to walk back; the job carries on
+  from where it was. The label goes when the job is done.
+
+### Verified
+- New `tools/tue-test.mjs` (real touch): **15/15** locally (game13 loaded, 4 single drops on the belt, land-sound throttle, container progress kept, ⏸️ label shown + tap walks
+  back + resumes, same work rate, finishes, labels cleared, items still halve, walls still keep, reload same save format, no errors).
+- Regressions on local game13 (8 Dec morning, `shift-notes/tue-logs/regress-summary.txt`): 20 suites all green, e.g. `tue-test` 15/15,
+  `eve7-test` 17/17, `mon2-test` 18/18, `mon-test` 23/23, `lots-test` 32/32, `gate-test` no errors; `am-play` tour no errors.
+- Live: not published on 8 Dec. Live stayed `game12/` (SW v19) until 10 Dec morning, when `game16/` (which contains game13–game15) went live.
+
 ## 2026-12-07 (Monday evening): 🧱 walls keep their progress + progress bar and time left, 🎯 junk is tossed onto the belt
 
 Shipped as **`game12/`**, offline cache **`junkyard-yard-v19`**. Save format still v7 (one new optional field, `wallWork`; old saves load unchanged).
