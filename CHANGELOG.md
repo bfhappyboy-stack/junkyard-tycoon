@@ -1,5 +1,46 @@
 # Changelog: Junkyard Tycoon
 
+## 2026-12-12 (Saturday evening): 🗺️ compact area title card, ♻️ hopper label stops repeating the goal, 🛎️ stepping up to a till brings a customer (game18, 🚀 LIVE, SW `junkyard-yard-v23`)
+
+Built as **`game18/`** from game17 (only `main.js` and `ui.js` changed), local `index.html` → `./game18/main.js`, `sw.js` → **`junkyard-yard-v23`**,
+`style.css` gets the compact-card rules (scoped to `.c2`, so game17's markup looks the same). Save format unchanged (v7): nothing new is saved.
+
+### Play-test first (live game17 vs local, real touch, 390×844)
+- `am-play` tour on **live game17**: everything as in the afternoon (1-item pickup, belt drops away from the hopper, right-side shops, Pip trade / Ned hire / Greta
+  taps, walking past Pip sells nothing, $0 player digs the Trash Wall by hand in ~201 s with scrap, $350 catch-up bundle to the start of The Slopes, stations,
+  dense areas 8 → 26 pickups/min with upgrades, reload keeps progress, no console errors), **but the hub till served 0 customers again** while the player
+  stood on it with stock for 60 s of game time (the screenshot shows "1 customer — stand here to serve" and the 🛎️ pill pointing at the Foothills kiosk instead).
+
+### Changed
+- **🛎️ Store customer timing.** With several shops open, one walk-in every ~20 s was shared by up to 8 tills (half to the shop nearest you, half at random) and
+  each needs ~10 s to walk in, so standing at a till with stock could mean a minute or more of nothing. Now stepping up to a till with stock on the shelves,
+  when nobody is queueing or walking to it, brings the next walk-in within 3–5 s, heading for your till. At most once per normal walk-in interval, so hopping
+  on and off a till can't call a stream of customers; prices, patience and the overall walk-in rate are unchanged. The first stock after empty shelves also
+  brings the first walk-in within 3–6 s (the timer used to keep running for nobody).
+  Measured (`tools/sat-eve/store-stat.mjs`, 30 trials, all 7 areas open, norender): time from stepping onto the hub till to the first sale
+  **median 22 s → 10.5 s, worst 97.5 s → 17.5 s** (3/30 over a minute → 0/30). `am-play` store check: live game17 **0 served** → local game18 **3 served** (all stock).
+- **🗺️ Compact area title card.** It was 4–5 stacked lines and, with the HUD and the goal card, covered the top ~250–290 px on arrival. The area number now
+  sits beside the name ("2/7 · ▲3 m The Slopes", 19 px), and the status, a short "⚠️ Dense: upgrades help" chip and the tool chips share one wrapping row.
+  The Slopes card **94 → 69 px** tall (bottom edge 249 → 224 px), The Condemned Heights **132 → 87 px** (287 → 242 px). Same facts; `.at-name` / `.at-st` kept.
+- **♻️ Hopper label doesn't repeat the goal card.** While the goal card says "Drop it on the ♻️ conveyor (anywhere along the belt)", the world label over the
+  belt just says "♻️ Conveyor"; after the first drop it explains again as before (until 3 sold / when the pack is full).
+- **Test upkeep:** `wed-eve/eve-test` check C now waits longer for the Quarantine Tip card (walking in once more if it never came) and samples until the card is
+  up and the ⏸️ badge has had a frame to move under it. `am-play` logs who the customers are and how far you are from the till when the store check runs.
+
+### Verified
+- **Regression on local game18** (sequential, one browser at a time, `tools/sat-eve/seq-regress.sh`): new `sat-eve/eve18-test` **8/8** (same test on live game17:
+  5/8, the three new behaviours missing), `sat-am/sat-test` 16/16, `tue-test` 15/15, `mon2-test` 18/18, `eve7-test` 17/17, `pm-tue-test` 15/15, `lots-test` 32/32,
+  `gate-test` 26/26, `wed-eve/new-test15` 7/7, `wed-eve/eve-test` 10/10 (with the check C fixes; one run in between failed C's tap check because the tap
+  landed while the badge was gliding back up as the card faded, fixed in the test by tapping once the badge has stopped). `am-play` tour on local game18 clean,
+  store check 3 served. No console errors anywhere. Logs: `shift-notes/sat-eve-logs/`.
+- **🚀 Published** to bfhappyboy-stack.github.io (branch main) with the GitHub connector: `game18/` staged in 3 commits (main/ui/audio; config/meshes/minigames/save;
+  story/record), then `index.html` (→ `./game18/main.js`), `style.css`, `sw.js` (`junkyard-yard-v23`) in one switch commit.
+- **Live verified** (Playwright 390×844 touch, SW on, `tools/sat-pm/live-verify.mjs … game18`): page loads `./game18/main.js` and all 9 game18 modules, no console /
+  page errors, no HTTP ≥ 400, SW controls the page with cache `junkyard-yard-v23` only, tap-to-walk moves the player. Byte-for-byte: index.html, sw.js, style.css,
+  manifest, vendor three.js and all 9 `game18/*.js` fetched from live match local. `eve18-test` against live: **8/8**.
+  Screenshots: `screenshots-review/2026-12-12-eve-live18-test-02-slopes-compact-card.png`, `2026-12-12-eve-live18-02-play.png`.
+- **Mirror** bfhappyboy-stack/junkyard-tycoon synced (game18 + index/style/sw + docs).
+
 ## 2026-12-12 (Saturday afternoon): 🚀 game17 is LIVE (brings game13–game17 to players), SW `junkyard-yard-v22`
 
 No new game code this shift: the job was getting the unpublished work out. Live had been on `game12/` / v19 since 7 Dec.

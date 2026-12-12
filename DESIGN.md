@@ -386,6 +386,12 @@ The game also calls `navigator.storage.persist()`.
 - When served, they take the matching item and pay ×1.3 (`WISH.tip`). Otherwise they take a random item at the normal markup, so wishes only add.
 - `state.stats.wishes` counts tipped sales. Nothing new is saved per customer (customers aren't persisted).
 
+## Till nudge (2026-12-12 evening, game18)
+- Walk-ins still come every `SH.ads` seconds (×0.75–1.25), half to the shop nearest you. New in `updateCustomers`: stepping up to a till (`playerAtTill()` changes)
+  with stock, no Cashier and nobody queued/walking to that till sets the walk-in timer to ≤ 3–5 s and steers that walk-in to your till (`spawnCustomer(to)`).
+  Rate-limited to once per ads interval (`tillNudgeT`), so it can't be farmed. Stock going from empty to non-empty sets the timer to ≤ 3–6 s.
+  Nothing is saved. Measured with `tools/sat-eve/store-stat.mjs`: first sale after stepping onto the hub till, median 22 → 10.5 s, worst 97.5 → 17.5 s.
+
 ## Certified Clean + last-bits finder (2026-12-06)
 - **Certified Clean** (`certifyTick`/`certify` in main.js): an open area at `areaPct ≥ CLEAN_AT` (0.995, the Spotless medal rule) is added to `state.clean`.
   You get the stamp banner (`ui.stamp`, `#stamp`, pointer-events none, 3.8 s), `sfx.stamp`, confetti and a flag rising at `(-RAMP_HALF-1.4, zTop-1.6)`.
@@ -397,8 +403,13 @@ The game also calls `navigator.storage.persist()`.
   Object ids are per area, so match on `k` + `id`.
 
 ## Roadmap (not built yet) — what's next
-- **Live (2026-12-12 pm):** https://bfhappyboy-stack.github.io/ runs **`game17/`**, SW `junkyard-yard-v22` (verified byte-for-byte, no console errors). Next breaking deploy: `game18/`, SW `junkyard-yard-v23`.
-- **Next up (2026-12-12 pm suggestions):** build `game18/` from game17: (1) the hopper world label "♻️ Drop junk on the conveyor (anywhere along the belt)" repeats the first goal card word for word, hide or shorten it while that goal shows; (2) the area title card + goal card + HUD cover the top ~300 px on arrival (e.g. The Slopes), consider a compact card; (3) `am-play` store check served 0 customers this run (1 in the morning), probably timing, check; (4) fix `wed-eve/eve-test` check C timing. Publish early in the shift.
+- **Live (2026-12-12 eve):** https://bfhappyboy-stack.github.io/ runs **`game18/`**, SW `junkyard-yard-v23` (verified byte-for-byte, no console errors). Next breaking deploy: `game19/`, SW `junkyard-yard-v24`.
+- **Done 2026-12-12 eve (game18):** compact area title card (`.at-box.c2`, Slopes 94 → 69 px), hopper label just "♻️ Conveyor" while the first goal card says the same,
+  stepping up to a till with stock brings a walk-in within 3–5 s (`tillNudgeT`/`steerTo` in `updateCustomers`, once per ads interval), `eve-test` check C timing fixed.
+- **Next up (2026-12-12 eve suggestions):** (1) the backup-code tip toast is 3 lines tall and can show in the same breath as the goal card; consider a one-line
+  version or showing it in 🛒 Upgrades → 🗺️ Yard instead; (2) in tests `openArea` leaves the old wall meshes standing (e.g. the Wreck Pile-up), check that real
+  play never shows a broken wall after load; (3) the till label "1 customer — stand here to serve" could show the customer's patience; (4) belt drop check in
+  `am-play`: 1 of 4 single drops showed no new belt item in the sampled window (same on live, timing in the test, but worth a look).
 - **Next up (2026-12-10 morning suggestions):**
   - **Toss sound on a real iPhone:** ~15 dB under the cash chime in the phone band (measured offline, `tools/tue-sfx-level.mjs`); confirm by ear on a phone.
   - **Queued toasts after an area card:** several toasts can pile up behind one title card (e.g. 📜 Service Record + a mini-game-spot find + a "needs the tool" hint)
@@ -489,10 +500,10 @@ The game also calls `navigator.storage.persist()`.
 - `node tools/live-check.mjs <url> <shot>`: boot smoke test (console errors, HTTP ≥ 400) + screenshot.
 
 ## Publishing (no gh auth; GitHub connector only)
-**Live:** https://bfhappyboy-stack.github.io/ — code in **`game17/`** since 2026-12-12 afternoon (SW cache `junkyard-yard-v22`); it contains the never-separately-published game13–game16. Older
+**Live:** https://bfhappyboy-stack.github.io/ — code in **`game18/`** since 2026-12-12 evening (SW cache `junkyard-yard-v23`); game17 (12 Dec pm) contained the never-separately-published game13–game16. Older
 folders (`game/` … `game11/`) stay in the live repo, unused, so a stale cached `index.html` still finds its files.
 The connector pushes text files only, at most 4 per commit. To avoid a half-updated live site, new code goes into
-a **new versioned folder** (next breaking deploy: `game18/`, SW v23), pushed first (3 commits of ≤ 4 files for 9 modules), then `index.html`,
+a **new versioned folder** (next breaking deploy: `game19/`, SW v24), pushed first (3 commits of ≤ 4 files for 9 modules), then `index.html`,
 `style.css` and `sw.js` together in the last commit. Bump the SW cache name each deploy. Icons are inlined as data URIs.
 Non-breaking text-only fixes (no new imports/exports between modules) may be pushed in place, SW bump last (the SW is network-first,
 so an in-place fix reaches players even without a bump; e.g. the 2026-12-03 evening `game5/audio.js` haptics fix kept v12).
