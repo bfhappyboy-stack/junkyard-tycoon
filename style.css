@@ -373,6 +373,17 @@ button { font: inherit; border: 0; cursor: pointer; touch-action: manipulation; 
 #atitle .at-chips span { font-weight: 800; font-size: 11px; border-radius: 999px; padding: 2px 7px; }
 #atitle .at-chips .have { background: #2d9a5f; color: #fff; }
 #atitle .at-chips .need { background: rgba(255,255,255,.16); color: #f1f1f1; }
+/* 2026-12-12 eve (game18): compact area title card, 2 lines instead of 4–5 (game17 markup has no .c2, so it is unaffected) */
+#atitle .at-box.c2 { padding: 5px 12px 6px; border-radius: 14px; }
+#atitle .c2 .at-head { display: flex; align-items: baseline; justify-content: center; gap: 7px; }
+#atitle .c2 .at-top { font-size: 10px; letter-spacing: .6px; white-space: nowrap; }
+#atitle .c2 .at-name { font-size: 19px; line-height: 1.15; white-space: nowrap; }
+#atitle .c2 .at-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 3px 4px; margin-top: 3px; max-width: 350px; margin-left: auto; margin-right: auto; }
+#atitle .c2 .at-st { font-size: 12px; margin: 0 3px 0 0; }
+#atitle .c2 .at-row > span:not(.at-st) { font-weight: 800; font-size: 10.5px; border-radius: 999px; padding: 1px 6px; }
+#atitle .c2 .at-row .have { background: #2d9a5f; color: #fff; }
+#atitle .c2 .at-row .need { background: rgba(255,255,255,.16); color: #f1f1f1; }
+#atitle .c2 .at-row .warn { background: rgba(255,180,162,.22); color: #ffd0c4; }
 @keyframes atIn { 0% { opacity: 0; transform: translate(-50%, -12px) scale(.96); } 8% { opacity: 1; transform: translate(-50%, 0) scale(1); } 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; transform: translate(-50%, -6px); } }
 /* 2026-12-08 am: ⏸ part-done big objects */
 .wlabel.paused { border-color: #ffd60a; opacity: .92; }
